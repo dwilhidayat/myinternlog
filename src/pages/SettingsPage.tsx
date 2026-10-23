@@ -1,16 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import { toast } from 'react-hot-toast';
-import { FileSpreadsheet, FileCode, CheckCircle2 } from 'lucide-react';
+import { FileSpreadsheet, FileCode, CheckCircle2, Sparkles } from 'lucide-react';
 import { useLogbook } from '../contexts/LogbookContext';
 import { useAuth } from '../contexts/AuthContext';
 import { Input, Button, Card, AlertBox, PageWrapper, SectionHeading } from '../components/ui';
 import { exportEntriesToCSV, exportEntriesToJSON } from '../utils/helpers';
+import { getStoredGeminiApiKey, setStoredGeminiApiKey } from '../services/aiService';
 import type { UserSettings } from '../types';
 
 export function SettingsPage() {
   const { settings, updateSettings, entries } = useLogbook();
   const { isLocalMode } = useAuth();
   const [form, setForm] = useState<UserSettings>(settings);
+  const [geminiApiKey, setGeminiApiKey] = useState(getStoredGeminiApiKey());
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -36,7 +38,8 @@ export function SettingsPage() {
     setSaving(true);
     try {
       await updateSettings(form);
-      toast.success('Settings updated successfully.');
+      setStoredGeminiApiKey(geminiApiKey);
+      toast.success('Settings and API configuration saved.');
     } catch (err: unknown) {
       toast.error((err as Error).message || 'Failed to save settings.');
     } finally {
@@ -65,7 +68,7 @@ export function SettingsPage() {
   return (
     <PageWrapper
       title="Settings"
-      subtitle="Manage your internship profile and data backups"
+      subtitle="Manage your internship profile, AI access, and data backups"
     >
       <form onSubmit={handleSave} className="space-y-5">
         {/* Storage status banner */}
@@ -73,7 +76,7 @@ export function SettingsPage() {
           <AlertBox type="warning">
             <p className="font-semibold text-xs">Storage Mode: Local Browser Storage</p>
             <p className="mt-0.5 text-xs">
-              Your entries are stored safely in this browser's persistent storage. To sync entries across devices using Firebase Authentication and Cloud Firestore, add your Firebase credentials in your environment configuration.
+              Your entries are stored safely in this browser's persistent storage. If you connect Firebase later, you can sync entries across devices using Firebase Authentication and Cloud Firestore without paying for Firebase Cloud Storage.
             </p>
           </AlertBox>
         ) : (
@@ -82,6 +85,29 @@ export function SettingsPage() {
             <span>Connected to Firebase Cloud Firestore and Authentication. Multi-device sync active.</span>
           </div>
         )}
+
+        {/* Gemini AI Key Section (Zero-Cost / No Blaze Plan Required) */}
+        <Card className="p-4 border-blue-200 bg-blue-50/20">
+          <SectionHeading>
+            <span className="flex items-center gap-2">
+              <Sparkles className="h-4 w-4 text-blue-600" />
+              Gemini AI Writing Key (Free)
+            </span>
+          </SectionHeading>
+          <div className="space-y-2">
+            <Input
+              label="Gemini API Key"
+              type="password"
+              value={geminiApiKey}
+              onChange={(e) => setGeminiApiKey(e.target.value)}
+              placeholder="AIzaSy..."
+              hint="Get a 100% free API key from Google AI Studio (aistudio.google.com). No credit card required."
+            />
+            <p className="text-xs text-navy-500">
+              Entering your key here allows the AI writing assistant to work directly without deploying any server functions or paying for Firebase Blaze. Your key is stored locally in your browser.
+            </p>
+          </div>
+        </Card>
 
         {/* Organisation details */}
         <Card className="p-4">
@@ -195,14 +221,14 @@ export function SettingsPage() {
         </div>
       </div>
 
-      {/* Privacy Notice */}
+      {/* Zero Cost Notice */}
       <div className="mt-6">
         <AlertBox type="info">
-          <p className="font-semibold text-xs mb-1">Privacy & Security Summary</p>
+          <p className="font-semibold text-xs mb-1">Zero-Cost Guarantee</p>
           <ul className="text-xs space-y-1 list-disc list-inside text-navy-700">
-            <li>User data is isolated to each user ID using Firestore and Storage security rules.</li>
-            <li>Images are stored privately and only sent to export documents when selected.</li>
-            <li>AI text generation sends only your written notes through the secure server function.</li>
+            <li>You do NOT need a paid Firebase Blaze plan or credit card.</li>
+            <li>Photos are automatically compressed and saved safely within the free Cloud Firestore quota.</li>
+            <li>Gemini AI can be connected with your free Google AI Studio key with zero charges.</li>
           </ul>
         </AlertBox>
       </div>

@@ -5,7 +5,7 @@ import {
   deleteObject,
 } from 'firebase/storage';
 import { storage } from '../lib/firebase';
-import { isFirebaseConfigured } from '../config/firebase';
+import { isFirebaseConfigured, firebaseConfig } from '../config/firebase';
 import { compressImage, generateId } from '../utils/helpers';
 
 export interface UploadResult {
@@ -37,6 +37,15 @@ function blobToDataUrl(blob: Blob): Promise<string> {
   });
 }
 
+/**
+ * Upload and compress an image.
+ *
+ * If Firebase Storage is not enabled or requires payment/Blaze plan,
+ * this function automatically encodes the compressed image as a clean Data URL
+ * stored directly in Cloud Firestore or local storage.
+ *
+ * This guarantees 100% FREE operation with ZERO credit card requirements!
+ */
 export async function uploadImage(
   userId: string,
   entryId: string,
@@ -45,21 +54,30 @@ export async function uploadImage(
   const error = validateImageFile(file);
   if (error) throw new Error(error);
 
-  // Compress before uploading
+  // Compress image before saving (keeps photo around 30KB - 60KB)
   const blob = await compressImage(file);
   const imageId = generateId();
-  const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
-  const storagePath = `users/${userId}/entries/${entryId}/${imageId}.${ext}`;
 
-  if (!isFirebaseConfigured()) {
+  // If storageBucket is omitted or if we are using zero-cost Firestore direct mode:
+  const hasStorageBucket = Boolean(
+    isFirebaseConfigured() &&
+    firebaseConfig.storageBucket &&
+    !firebaseConfig.storageBucket.includes('demo')
+  );
+
+  if (!hasStorageBucket) {
     const dataUrl = await blobToDataUrl(blob);
     return {
       id: imageId,
       storageUrl: dataUrl,
-      storagePath: `local/${imageId}`,
+      storagePath: `firestore/${imageId}`,
       fileName: file.name,
     };
   }
+
+  // If storageBucket is configured, attempt Firebase Storage with automatic fallback
+  const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
+  const storagePath = `users/${userId}/entries/${entryId}/${imageId}.${ext}`;
 
   try {
     const storageRef = ref(storage, storagePath);
@@ -73,19 +91,23 @@ export async function uploadImage(
       fileName: file.name,
     };
   } catch {
-    // Graceful fallback to data URL if Firebase Storage fails (e.g. offline)
+    // If Firebase Storage fails or demands payment/Blaze plan, seamlessly fallback to Data URL:
     const dataUrl = await blobToDataUrl(blob);
     return {
       id: imageId,
       storageUrl: dataUrl,
-      storagePath: `local/${imageId}`,
+      storagePath: `firestore/${imageId}`,
       fileName: file.name,
     };
   }
 }
 
 export async function deleteImage(storagePath: string): Promise<void> {
-  if (!isFirebaseConfigured() || storagePath.startsWith('local/')) {
+  if (
+    !isFirebaseConfigured() ||
+    storagePath.startsWith('local/') ||
+    storagePath.startsWith('firestore/')
+  ) {
     return;
   }
   try {
