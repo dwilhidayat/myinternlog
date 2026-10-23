@@ -1,0 +1,32 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isValidImage() {
+      return request.resource.contentType.matches('image/(jpeg|jpg|png|webp)') &&
+             request.resource.size < 20 * 1024 * 1024; // 20 MB limit
+    }
+
+    // User entry images: only owner can upload and manage
+    match /users/{userId}/entries/{entryId}/{imageId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidImage();
+      allow update: if isOwner(userId) && isValidImage();
+      allow delete: if isOwner(userId);
+    }
+
+    // Default deny
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
