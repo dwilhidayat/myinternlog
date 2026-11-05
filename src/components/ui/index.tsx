@@ -1,12 +1,12 @@
-// Shared UI components for MyInternLog
+// Shared Modern UI components for MyInternLog
 
 import React from 'react';
 import { Loader2 } from 'lucide-react';
 
 // ─── Button ─────────────────────────────────────────────────────────────────
 
-interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'danger' | 'ghost' | 'outline';
+export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: 'primary' | 'secondary' | 'danger' | 'ghost' | 'outline' | 'gradient';
   size?: 'sm' | 'md' | 'lg';
   loading?: boolean;
   icon?: React.ReactNode;
@@ -23,15 +23,27 @@ export function Button({
   ...props
 }: ButtonProps) {
   const base =
-    'inline-flex items-center justify-center gap-2 font-medium rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-not-allowed';
-  const sizes = { sm: 'px-3 py-1.5 text-sm', md: 'px-4 py-2 text-sm', lg: 'px-5 py-2.5 text-base' };
-  const variants = {
-    primary: 'bg-blue-600 text-white hover:bg-blue-700 active:bg-blue-800 focus-visible:outline-blue-600',
-    secondary: 'bg-navy-100 text-navy-800 hover:bg-navy-200 active:bg-navy-300',
-    danger: 'bg-red-600 text-white hover:bg-red-700',
-    ghost: 'text-navy-700 hover:bg-navy-50 active:bg-navy-100',
-    outline: 'border border-navy-300 text-navy-700 hover:bg-navy-50',
+    'inline-flex items-center justify-center gap-2 font-medium rounded-xl transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 shadow-xs select-none';
+  const sizes = {
+    sm: 'px-3 py-1.5 text-xs font-semibold',
+    md: 'px-4 py-2 text-sm',
+    lg: 'px-5 py-2.5 text-base font-semibold',
   };
+  const variants = {
+    primary:
+      'bg-blue-600 text-white hover:bg-blue-700 active:bg-blue-800 shadow-sm shadow-blue-600/20 focus-visible:outline-blue-600',
+    gradient:
+      'bg-blue-600 text-white hover:bg-blue-700 active:bg-blue-800 shadow-sm shadow-blue-600/20 focus-visible:outline-blue-600',
+    secondary:
+      'bg-slate-100 text-slate-800 hover:bg-slate-200 active:bg-slate-300 border border-slate-200',
+    danger:
+      'bg-rose-600 text-white hover:bg-rose-700 active:bg-rose-800 shadow-sm shadow-rose-600/20 focus-visible:outline-rose-600',
+    ghost:
+      'text-slate-700 hover:bg-slate-100 active:bg-slate-200 shadow-none border-transparent',
+    outline:
+      'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 hover:text-slate-900 hover:border-slate-400 active:bg-slate-100 shadow-none',
+  };
+
   return (
     <button
       className={`${base} ${sizes[size]} ${variants[variant]} ${className}`}
@@ -46,40 +58,52 @@ export function Button({
 
 // ─── Input ───────────────────────────────────────────────────────────────────
 
-interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   error?: string;
   hint?: string;
+  icon?: React.ReactNode;
 }
 
-export function Input({ label, error, hint, className = '', id, ...props }: InputProps) {
+export function Input({ label, error, hint, icon, className = '', id, ...props }: InputProps) {
   const inputId = id || label?.toLowerCase().replace(/\s+/g, '-');
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-1.5">
       {label && (
-        <label htmlFor={inputId} className="text-sm font-medium text-navy-700">
-          {label}
-          {props.required && <span className="text-red-500 ml-1">*</span>}
+        <label htmlFor={inputId} className="text-xs font-semibold text-slate-700 flex items-center justify-between">
+          <span>
+            {label}
+            {props.required && <span className="text-rose-500 ml-1 font-bold">*</span>}
+          </span>
         </label>
       )}
-      <input
-        id={inputId}
-        className={`w-full rounded-lg border border-navy-200 bg-white px-3 py-2 text-sm text-navy-900 placeholder-navy-400 
-          focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition-colors
-          disabled:bg-navy-50 disabled:text-navy-500
-          ${error ? 'border-red-400 focus:border-red-400 focus:ring-red-100' : ''}
-          ${className}`}
-        {...props}
-      />
-      {hint && !error && <p className="text-xs text-navy-500">{hint}</p>}
-      {error && <p className="text-xs text-red-600">{error}</p>}
+      <div className="relative flex items-center">
+        {icon && (
+          <div className="absolute left-3 text-slate-400 pointer-events-none flex items-center">
+            {icon}
+          </div>
+        )}
+        <input
+          id={inputId}
+          className={`w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 
+            shadow-xs transition-all duration-150 outline-none
+            focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10
+            disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed
+            ${icon ? 'pl-10' : ''}
+            ${error ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/10' : ''}
+            ${className}`}
+          {...props}
+        />
+      </div>
+      {hint && !error && <p className="text-xs text-slate-500 font-normal">{hint}</p>}
+      {error && <p className="text-xs font-semibold text-rose-600">{error}</p>}
     </div>
   );
 }
 
 // ─── Textarea ────────────────────────────────────────────────────────────────
 
-interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
+export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
   label?: string;
   error?: string;
   hint?: string;
@@ -88,24 +112,25 @@ interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement
 export function Textarea({ label, error, hint, className = '', id, ...props }: TextareaProps) {
   const inputId = id || label?.toLowerCase().replace(/\s+/g, '-');
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-1.5">
       {label && (
-        <label htmlFor={inputId} className="text-sm font-medium text-navy-700">
+        <label htmlFor={inputId} className="text-xs font-semibold text-slate-700">
           {label}
-          {props.required && <span className="text-red-500 ml-1">*</span>}
+          {props.required && <span className="text-rose-500 ml-1 font-bold">*</span>}
         </label>
       )}
       <textarea
         id={inputId}
-        className={`w-full rounded-lg border border-navy-200 bg-white px-3 py-2 text-sm text-navy-900 placeholder-navy-400
-          focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition-colors min-h-[80px]
-          disabled:bg-navy-50 disabled:text-navy-500
-          ${error ? 'border-red-400' : ''}
+        className={`w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400
+          shadow-xs transition-all duration-150 outline-none min-h-[90px]
+          focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10
+          disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed
+          ${error ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/10' : ''}
           ${className}`}
         {...props}
       />
-      {hint && !error && <p className="text-xs text-navy-500">{hint}</p>}
-      {error && <p className="text-xs text-red-600">{error}</p>}
+      {hint && !error && <p className="text-xs text-slate-500 font-normal">{hint}</p>}
+      {error && <p className="text-xs font-semibold text-rose-600">{error}</p>}
     </div>
   );
 }
@@ -115,11 +140,17 @@ export function Textarea({ label, error, hint, className = '', id, ...props }: T
 export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode;
   className?: string;
+  hoverEffect?: boolean;
 }
 
-export function Card({ children, className = '', ...props }: CardProps) {
+export function Card({ children, className = '', hoverEffect = false, ...props }: CardProps) {
   return (
-    <div className={`bg-white rounded-xl border border-navy-100 shadow-sm ${className}`} {...props}>
+    <div
+      className={`bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.02)] ${
+        hoverEffect ? 'hover:shadow-md hover:border-slate-300 transition-all duration-200' : ''
+      } ${className}`}
+      {...props}
+    >
       {children}
     </div>
   );
@@ -127,17 +158,45 @@ export function Card({ children, className = '', ...props }: CardProps) {
 
 // ─── Badge ───────────────────────────────────────────────────────────────────
 
-type BadgeVariant = 'draft' | 'completed' | 'blue' | 'default';
+export type BadgeVariant = 'draft' | 'completed' | 'blue' | 'indigo' | 'default';
 
-export function Badge({ children, variant = 'default' }: { children: React.ReactNode; variant?: BadgeVariant }) {
-  const styles: Record<BadgeVariant, string> = {
-    draft: 'bg-amber-50 text-amber-700 border border-amber-200',
-    completed: 'bg-emerald-50 text-emerald-700 border border-emerald-200',
-    blue: 'bg-blue-50 text-blue-700 border border-blue-200',
-    default: 'bg-navy-50 text-navy-700 border border-navy-200',
+export function Badge({
+  children,
+  variant = 'default',
+}: {
+  children: React.ReactNode;
+  variant?: BadgeVariant;
+}) {
+  const styles: Record<BadgeVariant, { container: string; dot: string }> = {
+    draft: {
+      container: 'bg-amber-50 text-amber-900 border-amber-300',
+      dot: 'bg-amber-600',
+    },
+    completed: {
+      container: 'bg-emerald-50 text-emerald-900 border-emerald-300',
+      dot: 'bg-emerald-600',
+    },
+    blue: {
+      container: 'bg-blue-50 text-blue-900 border-blue-200',
+      dot: 'bg-blue-600',
+    },
+    indigo: {
+      container: 'bg-indigo-50 text-indigo-900 border-indigo-200',
+      dot: 'bg-indigo-600',
+    },
+    default: {
+      container: 'bg-slate-100 text-slate-800 border-slate-300',
+      dot: 'bg-slate-500',
+    },
   };
+
+  const current = styles[variant] || styles.default;
+
   return (
-    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${styles[variant]}`}>
+    <span
+      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${current.container} shadow-2xs select-none`}
+    >
+      <span className={`h-1.5 w-1.5 rounded-full ${current.dot}`} />
       {children}
     </span>
   );
@@ -145,11 +204,20 @@ export function Badge({ children, variant = 'default' }: { children: React.React
 
 // ─── Section heading ─────────────────────────────────────────────────────────
 
-export function SectionHeading({ children }: { children: React.ReactNode }) {
+export function SectionHeading({
+  children,
+  action,
+}: {
+  children: React.ReactNode;
+  action?: React.ReactNode;
+}) {
   return (
-    <h2 className="text-base font-semibold text-navy-800 border-b border-navy-100 pb-2 mb-3">
-      {children}
-    </h2>
+    <div className="flex items-center justify-between border-b border-slate-200/80 pb-2.5 mb-4">
+      <h2 className="text-sm font-bold text-slate-800 uppercase tracking-wider">
+        {children}
+      </h2>
+      {action && <div>{action}</div>}
+    </div>
   );
 }
 
@@ -162,20 +230,27 @@ export function Spinner({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
 
 // ─── Empty state ─────────────────────────────────────────────────────────────
 
-export function EmptyState({ icon, title, description, action }: {
+export function EmptyState({
+  icon,
+  title,
+  description,
+  action,
+}: {
   icon?: React.ReactNode;
   title: string;
   description?: string;
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center py-12 text-center gap-3">
-      {icon && <div className="text-navy-300">{icon}</div>}
-      <div>
-        <p className="font-semibold text-navy-700">{title}</p>
-        {description && <p className="text-sm text-navy-500 mt-1">{description}</p>}
-      </div>
-      {action}
+    <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
+      {icon && (
+        <div className="w-16 h-16 rounded-2xl bg-slate-100 border border-slate-200/70 flex items-center justify-center text-slate-400 mb-4 shadow-2xs">
+          {icon}
+        </div>
+      )}
+      <h3 className="font-semibold text-slate-800 text-base">{title}</h3>
+      {description && <p className="text-sm text-slate-500 mt-1 max-w-sm">{description}</p>}
+      {action && <div className="mt-5">{action}</div>}
     </div>
   );
 }
@@ -203,11 +278,11 @@ export function ConfirmDialog({
 }) {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className="bg-white rounded-xl shadow-xl max-w-sm w-full p-6">
-        <h3 className="font-semibold text-navy-900 text-base">{title}</h3>
-        {description && <p className="text-sm text-navy-600 mt-2">{description}</p>}
-        <div className="flex gap-3 mt-5 justify-end">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4 animate-in fade-in duration-150">
+      <div className="bg-white rounded-2xl shadow-xl border border-slate-200/80 max-w-sm w-full p-6 transition-all">
+        <h3 className="font-bold text-slate-900 text-lg leading-snug">{title}</h3>
+        {description && <p className="text-sm text-slate-600 mt-2">{description}</p>}
+        <div className="flex gap-2.5 mt-6 justify-end">
           <Button variant="ghost" onClick={onCancel}>{cancelLabel}</Button>
           <Button variant={dangerous ? 'danger' : 'primary'} onClick={onConfirm}>
             {confirmLabel}
@@ -218,23 +293,117 @@ export function ConfirmDialog({
   );
 }
 
+// ─── Progress Bar ────────────────────────────────────────────────────────────
+
+export function ProgressBar({
+  value,
+  max = 100,
+  label,
+  showPercentage = true,
+  color = 'blue',
+}: {
+  value: number;
+  max?: number;
+  label?: string;
+  showPercentage?: boolean;
+  color?: 'blue' | 'indigo' | 'emerald' | 'amber';
+}) {
+  const percentage = Math.min(100, Math.max(0, Math.round((value / max) * 100)));
+  const colors = {
+    blue: 'bg-blue-600',
+    indigo: 'bg-indigo-600',
+    emerald: 'bg-emerald-500',
+    amber: 'bg-amber-500',
+  };
+
+  return (
+    <div className="w-full space-y-1.5">
+      {(label || showPercentage) && (
+        <div className="flex justify-between items-center text-xs">
+          {label && <span className="font-medium text-slate-600">{label}</span>}
+          {showPercentage && (
+            <span className="font-semibold text-slate-900 tabular-nums">{percentage}%</span>
+          )}
+        </div>
+      )}
+      <div className="h-2.5 w-full bg-slate-100 rounded-full overflow-hidden border border-slate-200/60">
+        <div
+          className={`h-full ${colors[color]} rounded-full transition-all duration-500 ease-out`}
+          style={{ width: `${percentage}%` }}
+        />
+      </div>
+    </div>
+  );
+}
+
+// ─── Stat Card ───────────────────────────────────────────────────────────────
+
+export function StatCard({
+  title,
+  value,
+  subtitle,
+  icon,
+  className = '',
+}: {
+  title: string;
+  value: string | number;
+  subtitle?: string;
+  icon?: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <Card className={`p-4 flex items-start justify-between gap-3 ${className}`}>
+      <div>
+        <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">{title}</p>
+        <p className="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums tracking-tight">{value}</p>
+        {subtitle && <p className="text-xs text-slate-500 mt-1">{subtitle}</p>}
+      </div>
+      {icon && (
+        <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/60 text-slate-600">
+          {icon}
+        </div>
+      )}
+    </Card>
+  );
+}
+
 // ─── Page wrapper ─────────────────────────────────────────────────────────────
 
-export function PageWrapper({ children, title, subtitle, action }: {
+export function PageWrapper({
+  children,
+  title,
+  subtitle,
+  action,
+  maxWidth = '5xl',
+}: {
   children: React.ReactNode;
   title?: string;
   subtitle?: string;
   action?: React.ReactNode;
+  maxWidth?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | '5xl' | '6xl' | 'full';
 }) {
+  const maxWMap = {
+    sm: 'max-w-sm',
+    md: 'max-w-md',
+    lg: 'max-w-lg',
+    xl: 'max-w-xl',
+    '2xl': 'max-w-2xl',
+    '3xl': 'max-w-3xl',
+    '4xl': 'max-w-4xl',
+    '5xl': 'max-w-5xl',
+    '6xl': 'max-w-6xl',
+    full: 'max-w-full',
+  };
+
   return (
-    <div className="max-w-2xl mx-auto px-4 py-6 pb-24 md:pb-8">
+    <div className={`w-full ${maxWMap[maxWidth]} mx-auto px-4 sm:px-6 py-6 pb-28 md:pb-12`}>
       {(title || action) && (
-        <div className="flex items-start justify-between mb-6 gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
           <div>
-            {title && <h1 className="text-xl font-bold text-navy-900">{title}</h1>}
-            {subtitle && <p className="text-sm text-navy-500 mt-0.5">{subtitle}</p>}
+            {title && <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">{title}</h1>}
+            {subtitle && <p className="text-sm text-slate-500 mt-0.5">{subtitle}</p>}
           </div>
-          {action && <div className="flex-shrink-0">{action}</div>}
+          {action && <div className="flex-shrink-0 flex items-center gap-2">{action}</div>}
         </div>
       )}
       {children}
@@ -244,17 +413,23 @@ export function PageWrapper({ children, title, subtitle, action }: {
 
 // ─── Alert box ───────────────────────────────────────────────────────────────
 
-export function AlertBox({ type = 'info', children }: {
+export function AlertBox({
+  type = 'info',
+  children,
+}: {
   type?: 'info' | 'warning' | 'error' | 'success';
   children: React.ReactNode;
 }) {
   const styles = {
-    info: 'bg-blue-50 border-blue-200 text-blue-800',
-    warning: 'bg-amber-50 border-amber-200 text-amber-800',
-    error: 'bg-red-50 border-red-200 text-red-800',
-    success: 'bg-emerald-50 border-emerald-200 text-emerald-800',
+    info: 'bg-blue-50 border-blue-200 text-blue-950 font-normal',
+    warning: 'bg-amber-50 border-amber-300 text-amber-950 font-normal',
+    error: 'bg-rose-50 border-rose-300 text-rose-950 font-normal',
+    success: 'bg-emerald-50 border-emerald-300 text-emerald-950 font-normal',
   };
+
   return (
-    <div className={`rounded-lg border p-3 text-sm ${styles[type]}`}>{children}</div>
+    <div className={`rounded-xl border p-3.5 text-sm shadow-2xs ${styles[type]}`}>
+      {children}
+    </div>
   );
 }

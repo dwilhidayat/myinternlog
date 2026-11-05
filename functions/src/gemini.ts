@@ -54,9 +54,8 @@ export async function processWithGemini(
   apiKey: string,
 ): Promise<GenerateOutput> {
   const genAI = new GoogleGenerativeAI(apiKey);
-  // Using gemini-2.5-flash or gemini-1.5-flash which is standard and fast
   const model = genAI.getGenerativeModel({
-    model: 'gemini-1.5-flash',
+    model: 'gemini-2.0-flash',
     systemInstruction: SYSTEM_INSTRUCTION,
     generationConfig: {
       responseMimeType: 'application/json',

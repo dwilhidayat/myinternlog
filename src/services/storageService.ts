@@ -5,7 +5,7 @@ import {
   deleteObject,
 } from 'firebase/storage';
 import { storage } from '../lib/firebase';
-import { isFirebaseConfigured, firebaseConfig } from '../config/firebase';
+import { isFirebaseConfigured } from '../config/firebase';
 import { compressImage, generateId } from '../utils/helpers';
 
 export interface UploadResult {
@@ -15,11 +15,14 @@ export interface UploadResult {
   fileName: string;
 }
 
-const ALLOWED_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
 const MAX_FILE_SIZE_MB = 20;
 
 export function validateImageFile(file: File): string | null {
-  if (!ALLOWED_TYPES.includes(file.type)) {
+  const isImageMime = file.type ? file.type.startsWith('image/') : false;
+  const ext = file.name.split('.').pop()?.toLowerCase() || '';
+  const isImageExt = ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif', 'gif', 'bmp', 'jfif'].includes(ext);
+
+  if (!isImageMime && !isImageExt) {
     return `"${file.name}" is not a supported image type. Use JPG, PNG, or WebP.`;
   }
   if (file.size > MAX_FILE_SIZE_MB * 1024 * 1024) {
@@ -58,14 +61,14 @@ export async function uploadImage(
   const blob = await compressImage(file);
   const imageId = generateId();
 
-  // If storageBucket is omitted or if we are using zero-cost Firestore direct mode:
-  const hasStorageBucket = Boolean(
-    isFirebaseConfigured() &&
-    firebaseConfig.storageBucket &&
-    !firebaseConfig.storageBucket.includes('demo')
-  );
+  // Zero-cost mode:
+  // Firebase Cloud Storage requires the paid Blaze plan.
+  // To keep operation 100% free with zero credit card requirements and prevent
+  // 120-second hanging timeouts on mobile, we encode compressed images directly
+  // as Data URLs stored in Cloud Firestore.
+  const useCloudStorage = import.meta.env.VITE_USE_FIREBASE_STORAGE === 'true';
 
-  if (!hasStorageBucket) {
+  if (!useCloudStorage) {
     const dataUrl = await blobToDataUrl(blob);
     return {
       id: imageId,
@@ -75,13 +78,13 @@ export async function uploadImage(
     };
   }
 
-  // If storageBucket is configured, attempt Firebase Storage with automatic fallback
+  // If Cloud Storage is explicitly opted into:
   const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
   const storagePath = `users/${userId}/entries/${entryId}/${imageId}.${ext}`;
 
   try {
     const storageRef = ref(storage, storagePath);
-    await uploadBytes(storageRef, blob, { contentType: file.type });
+    await uploadBytes(storageRef, blob, { contentType: file.type || 'image/jpeg' });
     const storageUrl = await getDownloadURL(storageRef);
 
     return {

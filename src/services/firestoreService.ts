@@ -17,6 +17,15 @@ import { generateId } from '../utils/helpers';
 
 // ─── LOCAL STORAGE FALLBACK HELPERS ─────────────────────────────────────────
 
+function withTimeout<T>(promise: Promise<T>, ms = 2000): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<T>((_, reject) =>
+      setTimeout(() => reject(new Error('Operation timed out')), ms),
+    ),
+  ]);
+}
+
 function getLocalSettings(userId: string): UserSettings {
   const raw = localStorage.getItem(`myinternlog_settings_${userId}`);
   if (!raw) return { ...DEFAULT_SETTINGS };
@@ -55,11 +64,13 @@ export async function fetchUserSettings(userId: string): Promise<UserSettings> {
 
   try {
     const ref = doc(db, 'users', userId, 'settings', 'profile');
-    const snap = await getDoc(ref);
+    const snap = await withTimeout(getDoc(ref), 2000);
     if (snap.exists()) {
-      return snap.data() as UserSettings;
+      const data = snap.data() as UserSettings;
+      setLocalSettings(userId, data);
+      return data;
     }
-    return { ...DEFAULT_SETTINGS };
+    return getLocalSettings(userId);
   } catch {
     return getLocalSettings(userId);
   }
@@ -69,16 +80,17 @@ export async function saveUserSettings(
   userId: string,
   settings: UserSettings,
 ): Promise<void> {
+  setLocalSettings(userId, settings);
+
   if (!isFirebaseConfigured()) {
-    setLocalSettings(userId, settings);
     return;
   }
 
   try {
     const ref = doc(db, 'users', userId, 'settings', 'profile');
-    await setDoc(ref, settings);
+    await withTimeout(setDoc(ref, settings), 2000);
   } catch {
-    setLocalSettings(userId, settings);
+    // Local storage is already updated as fallback
   }
 }
 
@@ -94,8 +106,12 @@ export async function fetchEntries(userId: string): Promise<LogbookEntry[]> {
 
   try {
     const q = query(ENTRIES_COL(userId), orderBy('date', 'desc'));
-    const snap = await getDocs(q);
-    return snap.docs.map((d) => ({ id: d.id, ...d.data() } as LogbookEntry));
+    const snap = await withTimeout(getDocs(q), 2000);
+    const list = snap.docs.map((d) => ({ id: d.id, ...d.data() } as LogbookEntry));
+    if (list.length > 0) {
+      saveLocalEntries(userId, list);
+    }
+    return list;
   } catch {
     return getLocalEntries(userId);
   }
@@ -112,8 +128,11 @@ export async function fetchEntry(
 
   try {
     const ref = doc(db, 'users', userId, 'entries', entryId);
-    const snap = await getDoc(ref);
-    if (!snap.exists()) return null;
+    const snap = await withTimeout(getDoc(ref), 2000);
+    if (!snap.exists()) {
+      const entries = getLocalEntries(userId);
+      return entries.find((e) => e.id === entryId) || null;
+    }
     return { id: snap.id, ...snap.data() } as LogbookEntry;
   } catch {
     const entries = getLocalEntries(userId);
@@ -143,12 +162,26 @@ export async function createEntry(
   }
 
   try {
-    const docRef = await addDoc(ENTRIES_COL(userId), {
+    const docRef = await withTimeout(
+      addDoc(ENTRIES_COL(userId), {
+        ...entry,
+        userId,
+        createdAt: now,
+        updatedAt: now,
+      }),
+      2000,
+    );
+    // Keep local cache in sync
+    const created: LogbookEntry = {
       ...entry,
+      id: docRef.id,
       userId,
       createdAt: now,
       updatedAt: now,
-    });
+    };
+    const entries = getLocalEntries(userId);
+    entries.unshift(created);
+    saveLocalEntries(userId, entries);
     return docRef.id;
   } catch {
     // Fallback if network or auth error
@@ -174,26 +207,23 @@ export async function updateEntry(
 ): Promise<void> {
   const now = new Date().toISOString();
 
+  // Always keep local storage updated immediately
+  const entries = getLocalEntries(userId);
+  const idx = entries.findIndex((e) => e.id === entryId);
+  if (idx !== -1) {
+    entries[idx] = { ...entries[idx], ...updates, updatedAt: now };
+    saveLocalEntries(userId, entries);
+  }
+
   if (!isFirebaseConfigured()) {
-    const entries = getLocalEntries(userId);
-    const idx = entries.findIndex((e) => e.id === entryId);
-    if (idx !== -1) {
-      entries[idx] = { ...entries[idx], ...updates, updatedAt: now };
-      saveLocalEntries(userId, entries);
-    }
     return;
   }
 
   try {
     const ref = doc(db, 'users', userId, 'entries', entryId);
-    await setDoc(ref, { ...updates, updatedAt: now }, { merge: true });
+    await withTimeout(setDoc(ref, { ...updates, updatedAt: now }, { merge: true }), 2000);
   } catch {
-    const entries = getLocalEntries(userId);
-    const idx = entries.findIndex((e) => e.id === entryId);
-    if (idx !== -1) {
-      entries[idx] = { ...entries[idx], ...updates, updatedAt: now };
-      saveLocalEntries(userId, entries);
-    }
+    // Local copy was already updated
   }
 }
 
@@ -201,18 +231,18 @@ export async function deleteEntry(
   userId: string,
   entryId: string,
 ): Promise<void> {
+  const entries = getLocalEntries(userId).filter((e) => e.id !== entryId);
+  saveLocalEntries(userId, entries);
+
   if (!isFirebaseConfigured()) {
-    const entries = getLocalEntries(userId).filter((e) => e.id !== entryId);
-    saveLocalEntries(userId, entries);
     return;
   }
 
   try {
     const ref = doc(db, 'users', userId, 'entries', entryId);
-    await deleteDoc(ref);
+    await withTimeout(deleteDoc(ref), 2000);
   } catch {
-    const entries = getLocalEntries(userId).filter((e) => e.id !== entryId);
-    saveLocalEntries(userId, entries);
+    // Local delete already completed
   }
 }
 

@@ -8,6 +8,7 @@ export interface UserSettings {
   internshipEnd: string;   // ISO date string YYYY-MM-DD
   supervisorName?: string;
   supervisorTitle?: string;
+  geminiApiKey?: string;
 }
 
 export const DEFAULT_SETTINGS: UserSettings = {
@@ -18,6 +19,7 @@ export const DEFAULT_SETTINGS: UserSettings = {
   internshipEnd: '2027-03-22',
   supervisorName: '',
   supervisorTitle: '',
+  geminiApiKey: '',
 };
 
 export type EntryStatus = 'draft' | 'completed';

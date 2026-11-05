@@ -12,6 +12,7 @@ import {
   fetchUserSettings,
   saveUserSettings,
 } from '../services/firestoreService';
+import { setStoredGeminiApiKey } from '../services/aiService';
 
 interface LogbookContextType {
   entries: LogbookEntry[];
@@ -53,6 +54,9 @@ export function LogbookProvider({ children }: { children: React.ReactNode }) {
     try {
       const s = await fetchUserSettings(user.uid);
       setSettings(s);
+      if (s.geminiApiKey) {
+        setStoredGeminiApiKey(s.geminiApiKey);
+      }
     } finally {
       setLoadingSettings(false);
     }

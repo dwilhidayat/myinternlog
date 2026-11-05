@@ -14,12 +14,17 @@ createRoot(document.getElementById('root')!).render(
         toastOptions={{
           duration: 4000,
           style: {
-            background: '#102a43',
+            background: '#0f172a',
             color: '#f8fafc',
-            borderRadius: '8px',
+            borderRadius: '12px',
+            fontSize: '13px',
+            fontWeight: 500,
+            boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.2), 0 8px 10px -6px rgba(0, 0, 0, 0.1)',
+            padding: '10px 16px',
+            border: '1px solid rgba(255, 255, 255, 0.1)'
           },
-          success: { iconTheme: { primary: '#48bb78', secondary: '#f8fafc' } },
-          error: { iconTheme: { primary: '#f56565', secondary: '#f8fafc' } },
+          success: { iconTheme: { primary: '#10b981', secondary: '#ffffff' } },
+          error: { iconTheme: { primary: '#ef4444', secondary: '#ffffff' } },
         }}
       />
     </BrowserRouter>

@@ -2,20 +2,22 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { Input, Button, AlertBox } from '../components/ui';
-import { BookOpen } from 'lucide-react';
+import { GraduationCap, Sparkles } from 'lucide-react';
 
-function parseFirebaseError(code: string): string {
+function parseFirebaseError(code: string, rawMessage?: string): string {
   const map: Record<string, string> = {
-    'auth/user-not-found': 'No account found with this email address.',
+    'auth/user-not-found': 'No account found with this email. Please click "Create one" to register your account first.',
     'auth/wrong-password': 'Incorrect password.',
     'auth/invalid-email': 'Please enter a valid email address.',
-    'auth/email-already-in-use': 'An account with this email already exists.',
+    'auth/email-already-in-use': 'An account with this email already exists. Please sign in.',
     'auth/weak-password': 'Password must be at least 6 characters.',
-    'auth/too-many-requests': 'Too many attempts. Please try again later.',
-    'auth/network-request-failed': 'Network error. Check your internet connection.',
-    'auth/invalid-credential': 'Incorrect email or password.',
+    'auth/too-many-requests': 'Too many attempts. Please wait a moment and try again.',
+    'auth/network-request-failed': 'Network error. Please check your internet connection.',
+    'auth/invalid-credential': 'Incorrect email or password, or account does not exist yet. Please register first.',
+    'auth/operation-not-allowed': 'Email/Password sign-in is not enabled yet in your Firebase Console. Go to Firebase Console -> Authentication -> Sign-in method and enable Email/Password.',
+    'auth/unauthorized-domain': 'This domain is not authorized in Firebase. Go to Firebase Console -> Authentication -> Settings -> Authorized domains.',
   };
-  return map[code] || 'Authentication failed. Please try again.';
+  return map[code] || rawMessage || (code ? `Error: ${code}` : 'Authentication failed. Please try again.');
 }
 
 export function LoginPage() {
@@ -35,38 +37,46 @@ export function LoginPage() {
       navigate('/');
     } catch (err: unknown) {
       const code = (err as { code?: string }).code || '';
-      setError(parseFirebaseError(code));
+      const msg = (err as { message?: string }).message;
+      setError(parseFirebaseError(code, msg));
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4">
-      <div className="w-full max-w-sm">
-        {/* Logo */}
+    <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4 py-12">
+      <div className="w-full max-w-md">
+        {/* Logo & Header */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-14 h-14 bg-blue-600 rounded-2xl mb-4">
-            <BookOpen className="h-7 w-7 text-white" />
+          <div className="inline-flex items-center justify-center w-14 h-14 bg-blue-600 rounded-2xl mb-4 shadow-sm shadow-blue-600/20 text-white">
+            <GraduationCap className="h-7 w-7" />
           </div>
-          <h1 className="text-2xl font-bold text-navy-900">MyInternLog</h1>
-          <p className="text-navy-500 text-sm mt-1">AI-Powered Internship Logbook</p>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            MyInternLog
+          </h1>
+          <p className="text-slate-500 text-sm mt-1.5 font-medium flex items-center justify-center gap-1.5">
+            <span>AI-Powered Internship Documentation</span>
+          </p>
         </div>
 
-        <div className="bg-white rounded-2xl border border-navy-100 shadow-sm p-6">
-          <h2 className="text-lg font-semibold text-navy-800 mb-4">Sign In</h2>
+        <div className="bg-white rounded-3xl border border-slate-200/90 shadow-lg shadow-slate-200/50 p-6 sm:p-8">
+          <div className="mb-6">
+            <h2 className="text-xl font-bold text-slate-900 tracking-tight">Sign In</h2>
+            <p className="text-xs text-slate-500 mt-1">Access your saved logbook entries and sync across devices</p>
+          </div>
 
-          {error && <AlertBox type="error" children={error} />}
+          {error && <div className="mb-5"><AlertBox type="error">{error}</AlertBox></div>}
 
-          <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-4">
             <Input
-              label="Email address"
+              label="Email Address"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
               autoComplete="email"
-              placeholder="you@example.com"
+              placeholder="student@example.com"
             />
             <Input
               label="Password"
@@ -77,24 +87,37 @@ export function LoginPage() {
               autoComplete="current-password"
               placeholder="••••••••"
             />
-            <Button type="submit" loading={loading} className="w-full" size="lg">
-              Sign In
+            <Button
+              type="submit"
+              loading={loading}
+              className="w-full py-2.5 font-bold text-sm bg-blue-600 hover:bg-blue-700 shadow-sm shadow-blue-500/25 mt-2"
+              size="lg"
+            >
+              Sign In to Logbook
             </Button>
           </form>
 
-          <div className="mt-4 text-center space-y-2">
+          <div className="mt-6 pt-5 border-t border-slate-100 text-center space-y-2">
             <Link
               to="/reset-password"
-              className="text-sm text-blue-600 hover:text-blue-700 hover:underline"
+              className="text-xs font-semibold text-blue-600 hover:text-blue-800 hover:underline block"
             >
-              Forgot password?
+              Forgot your password?
             </Link>
-            <p className="text-sm text-navy-500">
-              No account?{' '}
-              <Link to="/register" className="text-blue-600 hover:underline font-medium">
-                Create one
+            <p className="text-xs text-slate-600 pt-1">
+              Don't have an account yet?{' '}
+              <Link to="/register" className="text-blue-600 hover:underline font-bold">
+                Create one now
               </Link>
             </p>
+          </div>
+        </div>
+
+        {/* Feature Pill */}
+        <div className="mt-6 text-center">
+          <div className="inline-flex items-center gap-2 text-xs font-medium text-slate-500 bg-white/70 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-slate-200/60 shadow-2xs">
+            <Sparkles className="h-3.5 w-3.5 text-blue-600" />
+            <span>Zero paid Blaze plan needed · Free Firebase Spark</span>
           </div>
         </div>
       </div>
@@ -118,43 +141,55 @@ export function RegisterPage() {
       setError('Passwords do not match.');
       return;
     }
+    if (password.length < 6) {
+      setError('Password must be at least 6 characters.');
+      return;
+    }
     setLoading(true);
     try {
       await signUp(email, password);
       navigate('/');
     } catch (err: unknown) {
       const code = (err as { code?: string }).code || '';
-      setError(parseFirebaseError(code));
+      const msg = (err as { message?: string }).message;
+      setError(parseFirebaseError(code, msg));
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4">
-      <div className="w-full max-w-sm">
+    <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4 py-12">
+      <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-14 h-14 bg-blue-600 rounded-2xl mb-4">
-            <BookOpen className="h-7 w-7 text-white" />
+          <div className="inline-flex items-center justify-center w-14 h-14 bg-blue-600 rounded-2xl mb-4 shadow-sm shadow-blue-600/20 text-white">
+            <GraduationCap className="h-7 w-7" />
           </div>
-          <h1 className="text-2xl font-bold text-navy-900">MyInternLog</h1>
-          <p className="text-navy-500 text-sm mt-1">Create your account</p>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            MyInternLog
+          </h1>
+          <p className="text-slate-500 text-sm mt-1.5 font-medium">Create your free internship account</p>
         </div>
 
-        <div className="bg-white rounded-2xl border border-navy-100 shadow-sm p-6">
-          <h2 className="text-lg font-semibold text-navy-800 mb-4">Register</h2>
+        <div className="bg-white rounded-3xl border border-slate-200/90 shadow-lg shadow-slate-200/50 p-6 sm:p-8">
+          <div className="mb-6">
+            <h2 className="text-xl font-bold text-slate-900 tracking-tight">Create Account</h2>
+            <p className="text-xs text-slate-500 mt-1">
+              Your entries will sync automatically across your phone, laptop, and desktop.
+            </p>
+          </div>
 
-          {error && <AlertBox type="error" children={error} />}
+          {error && <div className="mb-5"><AlertBox type="error">{error}</AlertBox></div>}
 
-          <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-4">
             <Input
-              label="Email address"
+              label="Email Address"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
               autoComplete="email"
-              placeholder="you@example.com"
+              placeholder="student@example.com"
             />
             <Input
               label="Password"
@@ -172,16 +207,21 @@ export function RegisterPage() {
               onChange={(e) => setConfirm(e.target.value)}
               required
               autoComplete="new-password"
-              placeholder="Repeat password"
+              placeholder="Repeat your password"
             />
-            <Button type="submit" loading={loading} className="w-full" size="lg">
-              Create Account
+            <Button
+              type="submit"
+              loading={loading}
+              className="w-full py-2.5 font-bold text-sm bg-blue-600 hover:bg-blue-700 shadow-sm shadow-blue-500/25 mt-2"
+              size="lg"
+            >
+              Register & Start Logging
             </Button>
           </form>
 
-          <p className="mt-4 text-center text-sm text-navy-500">
+          <p className="mt-6 pt-5 border-t border-slate-100 text-center text-xs text-slate-600">
             Already have an account?{' '}
-            <Link to="/login" className="text-blue-600 hover:underline font-medium">
+            <Link to="/login" className="text-blue-600 hover:underline font-bold">
               Sign in
             </Link>
           </p>
@@ -207,49 +247,64 @@ export function ResetPasswordPage() {
       setSent(true);
     } catch (err: unknown) {
       const code = (err as { code?: string }).code || '';
-      setError(parseFirebaseError(code));
+      const msg = (err as { message?: string }).message;
+      setError(parseFirebaseError(code, msg));
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4">
-      <div className="w-full max-w-sm">
-        <div className="bg-white rounded-2xl border border-navy-100 shadow-sm p-6">
-          <h2 className="text-lg font-semibold text-navy-800 mb-2">Reset Password</h2>
-          <p className="text-sm text-navy-500 mb-4">
-            Enter your email address and we will send you a password reset link.
-          </p>
+    <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4 py-12">
+      <div className="w-full max-w-md">
+        <div className="bg-white rounded-3xl border border-slate-200/90 shadow-lg shadow-slate-200/50 p-6 sm:p-8">
+          <div className="mb-6">
+            <h2 className="text-xl font-bold text-slate-900 tracking-tight">Reset Password</h2>
+            <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+              Enter your registered email address and we will send you a password reset link.
+            </p>
+          </div>
 
-          {error && <AlertBox type="error" children={error} />}
+          {error && <div className="mb-5"><AlertBox type="error">{error}</AlertBox></div>}
           {sent && (
-            <AlertBox type="success">
-              Reset email sent. Check your inbox and follow the link to reset your password.
-            </AlertBox>
+            <div className="mb-5">
+              <AlertBox type="success">
+                Password reset email sent! Check your inbox (and spam folder) and follow the link to set a new password.
+              </AlertBox>
+            </div>
           )}
 
           {!sent && (
-            <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-4">
               <Input
-                label="Email address"
+                label="Email Address"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                placeholder="you@example.com"
+                placeholder="student@example.com"
               />
-              <Button type="submit" loading={loading} className="w-full">
+              <Button
+                type="submit"
+                loading={loading}
+                className="w-full py-2.5 font-bold text-sm bg-blue-600 hover:bg-blue-700 shadow-sm shadow-blue-500/25"
+              >
                 Send Reset Email
               </Button>
             </form>
           )}
 
-          <p className="mt-4 text-center text-sm text-navy-500">
-            <Link to="/login" className="text-blue-600 hover:underline">
+          <div className="mt-6 pt-5 border-t border-slate-100 text-center space-y-2">
+            <Link to="/login" className="text-xs font-semibold text-blue-600 hover:underline block">
               Back to Sign In
             </Link>
-          </p>
+            <p className="text-xs text-slate-500">
+              Don't have an account yet?{' '}
+              <Link to="/register" className="text-blue-600 hover:underline font-bold">
+                Create one
+              </Link>
+            </p>
+          </div>
         </div>
       </div>
     </div>

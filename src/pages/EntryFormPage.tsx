@@ -1,14 +1,34 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, Link } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import {
-  Save, Sparkles, Upload, X, Eye, RefreshCw, Copy, Check,
-  AlertTriangle, ImageIcon
+  Sparkles,
+  Upload,
+  X,
+  Eye,
+  RefreshCw,
+  Copy,
+  Check,
+  AlertTriangle,
+  ImageIcon,
+  Camera,
+  CheckCircle2,
+  Clock,
+  ArrowLeft,
+  Lightbulb,
+  FileText,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useLogbook } from '../contexts/LogbookContext';
 import {
-  Button, Input, Textarea, Card, AlertBox, SectionHeading, Spinner, PageWrapper
+  Button,
+  Input,
+  Textarea,
+  Card,
+  AlertBox,
+  Spinner,
+  PageWrapper,
+  Badge,
 } from '../components/ui';
 import { uploadImage, deleteImage, validateImageFile } from '../services/storageService';
 import { generateContent, isAiConfigured } from '../services/aiService';
@@ -54,35 +74,40 @@ function ImageGrid({
 }) {
   if (images.length === 0) return null;
   return (
-    <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 mt-3">
+    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-3">
       {images.map((img) => (
-        <div key={img.id} className="relative group rounded-lg overflow-hidden border border-navy-200 aspect-square bg-navy-50">
+        <div
+          key={img.id}
+          className="relative group rounded-xl overflow-hidden border border-slate-200 aspect-video bg-slate-100 shadow-2xs"
+        >
           <img
             src={img.storageUrl}
             alt={img.fileName}
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover transition-transform group-hover:scale-105 duration-200"
           />
+
           {/* Remove button */}
           <button
             type="button"
             onClick={() => onRemove(img.id)}
-            className="absolute top-1 right-1 bg-red-600 text-white rounded-full w-5 h-5 flex items-center justify-center opacity-90 hover:opacity-100 transition-opacity text-xs"
+            className="absolute top-1.5 right-1.5 bg-rose-600 text-white rounded-full w-6 h-6 flex items-center justify-center opacity-90 hover:opacity-100 shadow-sm transition-all"
             title="Remove image"
           >
-            <X className="h-3 w-3" />
+            <X className="h-3.5 w-3.5" />
           </button>
+
           {/* Export toggle */}
           <button
             type="button"
             onClick={() => onToggleExport(img.id)}
-            title={img.includeInExport ? 'Included in Word export (click to exclude)' : 'Excluded from Word export (click to include)'}
-            className={`absolute bottom-1 left-1 rounded px-1.5 py-0.5 flex items-center gap-1 text-[10px] font-medium border transition-colors shadow-sm
+            title={img.includeInExport ? 'Included in Word export' : 'Excluded from Word export'}
+            className={`absolute bottom-1.5 left-1.5 rounded-lg px-2 py-0.5 flex items-center gap-1 text-[11px] font-semibold border backdrop-blur-md transition-all shadow-sm
               ${img.includeInExport
-                ? 'bg-blue-600 text-white border-blue-600'
-                : 'bg-white/90 text-navy-500 border-navy-300'}`}
+                ? 'bg-blue-600/90 text-white border-blue-600'
+                : 'bg-white/90 text-slate-600 border-slate-300'}`}
           >
-            <Eye className="h-2.5 w-2.5" />
-            {img.includeInExport ? 'In Word' : 'Skip'}
+            <Eye className="h-3 w-3" />
+            <span>{img.includeInExport ? 'In Word' : 'Omitted'}</span>
           </button>
         </div>
       ))}
@@ -116,36 +141,37 @@ function GeneratedSection({
   if (!value) return null;
 
   return (
-    <div className="mt-2.5 pt-2 border-t border-navy-100">
-      <div className="flex items-center justify-between mb-1 gap-2">
-        <span className="text-xs font-semibold text-blue-700 uppercase tracking-wide">
-          Generated Sentence(s)
+    <div className="mt-3 pt-3 border-t border-blue-100/80 bg-blue-50/30 -mx-4 px-4 pb-2 rounded-b-2xl">
+      <div className="flex items-center justify-between mb-1.5 gap-2">
+        <span className="text-[11px] font-bold text-blue-700 uppercase tracking-wider flex items-center gap-1.5">
+          <Sparkles className="h-3.5 w-3.5 text-blue-600" />
+          <span>Polished Formal English</span>
         </span>
-        <div className="flex gap-1">
+        <div className="flex gap-1.5">
           <button
             type="button"
             onClick={handleCopy}
-            className="text-xs px-2 py-0.5 rounded-md bg-navy-50 text-navy-600 hover:bg-navy-100 flex items-center gap-1 transition-colors"
+            className="text-xs px-2 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 flex items-center gap-1 font-medium shadow-2xs transition-colors"
           >
-            {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-            {copied ? 'Copied' : 'Copy'}
+            {copied ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />}
+            <span>{copied ? 'Copied' : 'Copy'}</span>
           </button>
           <button
             type="button"
             onClick={onRegenerate}
             disabled={loading}
-            className="text-xs px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 hover:bg-blue-100 flex items-center gap-1 transition-colors disabled:opacity-50"
+            className="text-xs px-2.5 py-1 rounded-lg bg-blue-600 text-white hover:bg-blue-700 flex items-center gap-1 font-semibold shadow-2xs transition-colors disabled:opacity-50"
           >
             {loading ? <Spinner size="sm" /> : <RefreshCw className="h-3 w-3" />}
-            Regenerate Section
+            <span>Re-polish</span>
           </button>
         </div>
       </div>
       <textarea
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full rounded-lg border border-blue-200 bg-blue-50/50 px-3 py-2 text-sm text-navy-900
-          focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition-colors min-h-[75px]"
+        className="w-full rounded-xl border border-blue-200/90 bg-white px-3.5 py-2.5 text-sm text-slate-900 leading-relaxed
+          focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none shadow-2xs transition-all min-h-[80px]"
         rows={Math.max(2, value.split('\n').length + 1)}
       />
     </div>
@@ -177,6 +203,7 @@ export function EntryFormPage() {
   const [aiError, setAiError] = useState('');
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
   const entryIdRef = useRef<string | null>(id || null);
 
   // Load existing entry for editing
@@ -303,7 +330,7 @@ export function EntryFormPage() {
     setGeneratingAll(true);
     try {
       const token = await getIdToken();
-      const result = await generateContent(buildGenerateRequest('all'), token);
+      const result = await generateContent(buildGenerateRequest('all'), token, settings.geminiApiKey);
       setForm((prev) => ({
         ...prev,
         genActivities: result.genActivities ?? prev.genActivities,
@@ -329,7 +356,7 @@ export function EntryFormPage() {
     setGeneratingSections((prev) => new Set(prev).add(section));
     try {
       const token = await getIdToken();
-      const result = await generateContent(buildGenerateRequest(section), token);
+      const result = await generateContent(buildGenerateRequest(section), token, settings.geminiApiKey);
       const genKey = `gen${section}` as keyof typeof form;
       const resObj = result as Record<string, string>;
       setField(genKey, resObj[`gen${section}`] ?? '');
@@ -345,6 +372,22 @@ export function EntryFormPage() {
         return next;
       });
     }
+  };
+
+  const handleFillSample = () => {
+    setForm((prev) => ({
+      ...prev,
+      title: prev.title || 'Learning Automated Testing and System Integration',
+      category: prev.category || 'Quality Assurance & Automation',
+      rawActivities: '- Configured Playwright automated browser test suite\n- Built end-to-end test scenarios for authentication\n- Reviewed test assertions with supervisor',
+      rawIssues: '- Test execution failed due to dynamic element locators and timeout latency',
+      rawSolutions: '- Replaced brittle XPath locators with data-testid attributes and configured explicit wait conditions',
+      rawKnowledge: '- Mastered Page Object Model design pattern and automated UI assertions',
+      rawOutcomes: '- All 12 automated test cases passed green with under 15 seconds runtime',
+      rawReflection: '- Ready to integrate the test suite into the CI/CD deployment pipeline',
+    }));
+    setUnsaved(true);
+    toast.success('Sample notes loaded into fields.');
   };
 
   // ── Copy all text ─────────────────────────────────────────────────────────
@@ -399,7 +442,6 @@ export function EntryFormPage() {
     if (!validate(status)) return;
     setSaving(true);
     try {
-      // Upload pending images first
       const newImages = await uploadPendingImages();
       const allImages = [...form.images, ...newImages];
 
@@ -425,89 +467,156 @@ export function EntryFormPage() {
     }
   };
 
-  // ─────────────────────────────────────────────────────────────────────────
-
   if (loadingEntry) {
     return (
-      <PageWrapper>
+      <PageWrapper maxWidth="5xl">
         <div className="flex justify-center py-20"><Spinner size="lg" /></div>
       </PageWrapper>
     );
   }
 
+  const aiReady = isAiConfigured(settings.geminiApiKey);
+
   return (
     <PageWrapper
-      title={isEditing ? 'Edit Entry' : 'New Entry'}
-      subtitle={isEditing ? 'Update your logbook entry' : 'Record your daily internship activities'}
+      maxWidth="5xl"
+      title={isEditing ? 'Edit Logbook Entry' : 'New Logbook Entry'}
+      subtitle={isEditing ? 'Modify your internship activity record' : 'Draft notes or generate formal sentences with Gemini AI'}
+      action={
+        <div className="flex items-center gap-2">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => navigate('/logbook')}
+            icon={<ArrowLeft className="h-4 w-4" />}
+          >
+            Back
+          </Button>
+          {!form.rawActivities && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleFillSample}
+              icon={<Lightbulb className="h-4 w-4 text-amber-500" />}
+              className="text-xs font-semibold"
+            >
+              Fill Sample
+            </Button>
+          )}
+        </div>
+      }
     >
-      <div className="space-y-5">
+      <div className="space-y-6">
+        {/* Top Details Card */}
+        <Card className="p-5 space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+            <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
+              <FileText className="h-4 w-4 text-blue-600" />
+              General Entry Information
+            </h3>
+            <Badge variant={form.status === 'completed' ? 'completed' : 'draft'}>
+              {form.status === 'completed' ? 'Completed Status' : 'Draft In-Progress'}
+            </Badge>
+          </div>
 
-        {/* Date picker */}
-        <Input
-          label="Date"
-          type="date"
-          value={form.date}
-          onChange={(e) => setField('date', e.target.value)}
-          required
-          hint="Preserves historical dates when recording past entries."
-        />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {/* Date picker */}
+            <div>
+              <Input
+                label="Date"
+                type="date"
+                value={form.date}
+                onChange={(e) => setField('date', e.target.value)}
+                required
+                hint="Preserves historical dates when recording past entries."
+              />
+            </div>
 
-        {/* Activity Title */}
-        <Input
-          label="Activity Title"
-          type="text"
-          value={form.title}
-          onChange={(e) => setField('title', e.target.value)}
-          placeholder="e.g. Learning Automated Testing with Playwright"
-          error={errors.title}
-          required={form.status === 'completed'}
-          hint="Required when completing an entry. Drafts can be saved without title."
-          maxLength={200}
-        />
+            {/* Activity Title */}
+            <div className="md:col-span-2">
+              <Input
+                label="Activity Title"
+                type="text"
+                value={form.title}
+                onChange={(e) => setField('title', e.target.value)}
+                placeholder="e.g. Automated Integration Testing with Playwright"
+                error={errors.title}
+                required={form.status === 'completed'}
+                hint="Required when completing an entry. Drafts can be saved without title."
+                maxLength={200}
+              />
+            </div>
+          </div>
 
-        {/* Activity Category (Optional, blank by default, normal text input) */}
-        <Input
-          label="Activity Category"
-          type="text"
-          value={form.category}
-          onChange={(e) => setField('category', e.target.value)}
-          placeholder="Leave blank or type your own custom category"
-          hint="Completely optional. You can leave this blank or type any category."
-          maxLength={100}
-        />
+          {/* Activity Category */}
+          <Input
+            label="Activity Category (Optional)"
+            type="text"
+            value={form.category}
+            onChange={(e) => setField('category', e.target.value)}
+            placeholder="e.g. Quality Assurance, Cloud Engineering, Frontend (or leave blank)"
+            hint="Completely optional. You can leave this blank or type any category."
+            maxLength={100}
+          />
+        </Card>
 
         {/* Pictures / Screenshots */}
-        <Card className="p-4">
-          <div className="flex items-center justify-between mb-2">
-            <h3 className="text-sm font-semibold text-navy-700 flex items-center gap-2">
-              <ImageIcon className="h-4 w-4" />
-              Pictures or Screenshots (optional)
-            </h3>
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="text-xs px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 flex items-center gap-1.5 font-medium transition-colors"
-            >
-              <Upload className="h-3.5 w-3.5" />
-              Upload Images
-            </button>
+        <Card className="p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
+            <div>
+              <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
+                <ImageIcon className="h-4 w-4 text-blue-600" />
+                Pictures & Screenshots
+              </h3>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Upload work evidence, system diagrams, or daily photos (auto-compressed).
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => cameraInputRef.current?.click()}
+                icon={<Camera className="h-3.5 w-3.5 text-slate-600" />}
+              >
+                Camera
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => fileInputRef.current?.click()}
+                icon={<Upload className="h-3.5 w-3.5" />}
+              >
+                Add Photos
+              </Button>
+            </div>
           </div>
-          <p className="text-xs text-navy-500 mb-2">
-            Supports JPG, PNG, and WebP. Images are automatically compressed. Use the "In Word" button to select which photos appear in the Word export.
-          </p>
+
           <input
             ref={fileInputRef}
             type="file"
-            accept="image/jpeg,image/jpg,image/png,image/webp"
+            accept="image/*"
             multiple
             className="hidden"
             onChange={handleImageSelect}
           />
+          <input
+            ref={cameraInputRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            className="hidden"
+            onChange={handleImageSelect}
+          />
+
           {uploadingImages && (
-            <div className="flex items-center gap-2 text-sm text-navy-500 py-2">
+            <div className="flex items-center gap-2 text-sm text-slate-500 py-2">
               <Spinner size="sm" /> Uploading images…
             </div>
           )}
+
           <ImageGrid
             images={allImagePreviews}
             onRemove={(imgId) => {
@@ -525,22 +634,51 @@ export function EntryFormPage() {
               }
             }}
           />
+
           {allImagePreviews.length === 0 && (
-            <p className="text-xs text-navy-400 text-center py-4 bg-navy-50/50 rounded-lg border border-dashed border-navy-200">
-              No pictures attached. Upload photos from your phone gallery or laptop if desired.
-            </p>
+            <div
+              onClick={() => fileInputRef.current?.click()}
+              className="mt-3 text-center py-6 px-4 bg-slate-50/70 rounded-2xl border-2 border-dashed border-slate-200 hover:border-blue-400 hover:bg-blue-50/20 cursor-pointer transition-all"
+            >
+              <Upload className="h-6 w-6 text-slate-400 mx-auto mb-1.5" />
+              <p className="text-xs font-semibold text-slate-600">Click to upload pictures or screenshots</p>
+              <p className="text-[11px] text-slate-400 mt-0.5">PNG, JPG, WEBP up to 5MB each</p>
+            </div>
           )}
         </Card>
 
-        {/* Raw notes & AI sections */}
-        <Card className="p-4">
-          <SectionHeading>Daily Activity Details</SectionHeading>
-          <p className="text-xs text-navy-500 mb-4">
-            Type short bullet points or rough notes. Click <strong>Generate Logbook Content</strong> below to expand them into formal sentences.
-          </p>
+        {/* Daily Activity Sections (Raw + AI) */}
+        <Card className="p-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 mb-4">
+            <div>
+              <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
+                <Sparkles className="h-4 w-4 text-blue-600" />
+                Daily Activity Details
+              </h3>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Type rough bullet notes. Click <strong>Generate Logbook Content</strong> to expand them into formal university sentences.
+              </p>
+            </div>
+
+            <Button
+              type="button"
+              variant="primary"
+              size="sm"
+              icon={<Sparkles className="h-4 w-4" />}
+              onClick={handleGenerateAll}
+              loading={generatingAll}
+              disabled={!aiReady}
+            >
+              {generatingAll ? 'Writing...' : 'Generate with Gemini'}
+            </Button>
+          </div>
+
           <div className="space-y-4">
             {SECTIONS.map((sec) => (
-              <div key={sec.key} className="rounded-lg border border-navy-100 p-3 bg-white">
+              <div
+                key={sec.key}
+                className="rounded-2xl border border-slate-200/90 p-4 bg-white shadow-2xs hover:border-slate-300 transition-colors"
+              >
                 <Textarea
                   label={sec.label}
                   value={form[sec.rawField as keyof typeof form] as string}
@@ -566,12 +704,12 @@ export function EntryFormPage() {
         {/* AI Error Alert */}
         {aiError && (
           <AlertBox type="error">
-            <div className="flex items-start gap-2">
-              <AlertTriangle className="h-4 w-4 mt-0.5 flex-shrink-0" />
+            <div className="flex items-start gap-2.5">
+              <AlertTriangle className="h-4 w-4 mt-0.5 flex-shrink-0 text-rose-600" />
               <div>
-                <p className="font-medium">AI Generation Notice</p>
-                <p className="mt-0.5 text-xs">{aiError}</p>
-                <p className="mt-1 text-xs opacity-80">
+                <p className="font-bold">AI Generation Notice</p>
+                <p className="mt-0.5 text-xs text-rose-800">{aiError}</p>
+                <p className="mt-1 text-xs text-rose-600/90">
                   You can edit your text directly and save your entry without AI.
                 </p>
               </div>
@@ -579,28 +717,41 @@ export function EntryFormPage() {
           </AlertBox>
         )}
 
-        {!isAiConfigured() && (
+        {!aiReady && (
           <AlertBox type="info">
-            <p className="font-medium text-xs">AI Backend Configuration</p>
-            <p className="mt-0.5 text-xs">
-              To enable Gemini writing assistance, set <code>VITE_AI_FUNCTION_URL</code> to your backend Cloud Function. In the meantime, you can enter, edit, and save logbook entries manually.
-            </p>
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+              <div>
+                <p className="font-bold text-xs text-blue-950 flex items-center gap-1.5">
+                  <Sparkles className="h-3.5 w-3.5 text-blue-600" />
+                  Gemini AI Key Not Connected
+                </p>
+                <p className="mt-0.5 text-xs text-blue-800 leading-relaxed">
+                  To enable one-click formal sentence writing, enter your free Gemini API key in Settings.
+                </p>
+              </div>
+              <Link
+                to="/settings"
+                className="inline-flex items-center gap-1 whitespace-nowrap px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-blue-600 text-white hover:bg-blue-700 shadow-sm transition"
+              >
+                Connect Key in Settings →
+              </Link>
+            </div>
           </AlertBox>
         )}
 
-        {/* Action buttons */}
+        {/* Primary Action Buttons */}
         <div className="space-y-3 pt-2">
           {/* Generate All Button */}
           <Button
             type="button"
-            className="w-full"
+            className="w-full text-base font-bold py-3 bg-blue-600 hover:bg-blue-700 text-white shadow-sm"
             size="lg"
             icon={<Sparkles className="h-5 w-5" />}
             onClick={handleGenerateAll}
             loading={generatingAll}
-            disabled={!isAiConfigured()}
+            disabled={!aiReady}
           >
-            Generate Logbook Content
+            {generatingAll ? 'Gemini AI is writing... (usually 4–8s)' : 'Generate Logbook Content with AI'}
           </Button>
 
           {/* Copy all generated text */}
@@ -608,41 +759,42 @@ export function EntryFormPage() {
             <Button
               type="button"
               variant="outline"
-              className="w-full"
+              className="w-full font-semibold"
               icon={<Copy className="h-4 w-4" />}
               onClick={handleCopyAll}
             >
-              Copy All Generated Text
+              Copy All Generated Text to Clipboard
             </Button>
           )}
 
           {/* Save Buttons */}
-          <div className="flex gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
             <Button
               type="button"
-              variant="secondary"
-              className="flex-1"
+              variant="outline"
+              className="w-full font-semibold py-2.5 bg-white border-slate-300 text-slate-700 hover:bg-slate-50"
               onClick={() => handleSave('draft')}
               loading={saving}
-              icon={<Save className="h-4 w-4" />}
+              icon={<Clock className="h-4 w-4 text-slate-500" />}
             >
-              Save Draft
+              Save as Draft
             </Button>
             <Button
               type="button"
-              className="flex-1"
+              variant="primary"
+              className="w-full font-bold py-2.5 bg-blue-600 hover:bg-blue-700 text-white shadow-sm"
               onClick={() => handleSave('completed')}
               loading={saving}
-              icon={<Save className="h-4 w-4" />}
+              icon={<CheckCircle2 className="h-4 w-4" />}
             >
-              Save Entry
+              Complete & Save Entry
             </Button>
           </div>
 
           {unsaved && (
-            <p className="text-xs text-amber-600 text-center flex items-center justify-center gap-1">
-              <AlertTriangle className="h-3 w-3" />
-              You have unsaved changes.
+            <p className="text-xs text-amber-700 font-medium text-center flex items-center justify-center gap-1.5 pt-1">
+              <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />
+              <span>You have unsaved changes in this entry.</span>
             </p>
           )}
         </div>
