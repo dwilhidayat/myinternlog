@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate, useParams, Link } from 'react-router-dom';
+import { useNavigate, useParams, Link, useSearchParams } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import {
   Sparkles,
@@ -17,6 +17,9 @@ import {
   ArrowLeft,
   Lightbulb,
   FileText,
+  Calendar,
+  HeartPulse,
+  Info,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useLogbook } from '../contexts/LogbookContext';
@@ -182,14 +185,20 @@ function GeneratedSection({
 
 export function EntryFormPage() {
   const { id } = useParams<{ id?: string }>();
+  const [searchParams] = useSearchParams();
+  const dateFromQuery = searchParams.get('date');
   const isEditing = Boolean(id);
   const { user, getIdToken } = useAuth();
   const { getEntry, addEntry, editEntry, settings } = useLogbook();
   const navigate = useNavigate();
 
-  const [form, setForm] = useState<Omit<LogbookEntry, 'id' | 'createdAt' | 'updatedAt'>>(
-    emptyEntry(user?.uid ?? '')
-  );
+  const [form, setForm] = useState<Omit<LogbookEntry, 'id' | 'createdAt' | 'updatedAt'>>(() => {
+    const base = emptyEntry(user?.uid ?? '');
+    if (dateFromQuery) {
+      base.date = dateFromQuery;
+    }
+    return base;
+  });
   const [localImagePreviews, setLocalImagePreviews] = useState<
     Array<{ id: string; previewUrl: string; file: File; includeInExport: boolean }>
   >([]);
@@ -204,6 +213,7 @@ export function EntryFormPage() {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
+  const titleInputRef = useRef<HTMLInputElement>(null);
   const entryIdRef = useRef<string | null>(id || null);
 
   // Load existing entry for editing
@@ -387,7 +397,53 @@ export function EntryFormPage() {
       rawReflection: '- Ready to integrate the test suite into the CI/CD deployment pipeline',
     }));
     setUnsaved(true);
-    toast.success('Sample notes loaded into fields.');
+    toast.success('Sample work notes loaded.');
+  };
+
+  const handleFillHoliday = () => {
+    setForm((prev) => ({
+      ...prev,
+      title: 'Public Holiday (No Operational Duties)',
+      category: 'Public Holiday',
+      rawActivities: '- Observed official public holiday\n- Company operations and internship duties closed for the day',
+      rawIssues: '',
+      rawSolutions: '',
+      rawKnowledge: '',
+      rawOutcomes: '- Rest and recuperation',
+      rawReflection: '- Prepared to resume ongoing internship projects on the next working day',
+      genActivities: 'Observed official gazetted public holiday. No operational company activities or assigned university training duties were scheduled on this date.',
+      genIssues: '',
+      genSolutions: '',
+      genKnowledge: '',
+      genOutcomes: 'Official public holiday observed in accordance with corporate calendar.',
+      genReflection: 'Scheduled and ready to resume ongoing departmental assignments and projects on the next working day.',
+    }));
+    setErrors({});
+    setUnsaved(true);
+    toast.success('Public Holiday template loaded! You can now click Complete & Save Entry.');
+  };
+
+  const handleFillMC = () => {
+    setForm((prev) => ({
+      ...prev,
+      title: 'Medical Leave (MC)',
+      category: 'Medical Leave',
+      rawActivities: '- On approved medical leave with certified MC from doctor\n- Informed supervisor and teammates',
+      rawIssues: '',
+      rawSolutions: '',
+      rawKnowledge: '',
+      rawOutcomes: '- Rest and medical recovery',
+      rawReflection: '- Medical certificate submitted for company and faculty records',
+      genActivities: 'On authorized medical leave supported by a certified medical certificate (MC). Department supervisor was duly informed and pending duties were queued.',
+      genIssues: '',
+      genSolutions: '',
+      genKnowledge: '',
+      genOutcomes: 'Medical consultation completed and required rest taken for full recovery.',
+      genReflection: 'Formal medical leave documentation submitted in compliance with company and university internship regulations.',
+    }));
+    setErrors({});
+    setUnsaved(true);
+    toast.success('Medical Leave (MC) template loaded! You can now click Complete & Save Entry.');
   };
 
   // ── Copy all text ─────────────────────────────────────────────────────────
@@ -406,11 +462,30 @@ export function EntryFormPage() {
 
   const validate = (status: 'draft' | 'completed'): boolean => {
     const errs: Record<string, string> = {};
+
+    if (!form.date) {
+      errs.date = 'Date is required.';
+    }
+
     if (status === 'completed' && !form.title.trim()) {
       errs.title = 'Activity title is required when saving as completed.';
     }
+
     setErrors(errs);
-    return Object.keys(errs).length === 0;
+
+    if (Object.keys(errs).length > 0) {
+      if (errs.title) {
+        toast.error('Activity Title is required to save as completed. (e.g. "Public Holiday" or your task title)', {
+          duration: 5000,
+        });
+        titleInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        titleInputRef.current?.focus();
+      } else if (errs.date) {
+        toast.error('Please enter a valid date for this entry.');
+      }
+      return false;
+    }
+    return true;
   };
 
   const uploadPendingImages = async (): Promise<EntryImage[]> => {
@@ -483,7 +558,7 @@ export function EntryFormPage() {
       title={isEditing ? 'Edit Logbook Entry' : 'New Logbook Entry'}
       subtitle={isEditing ? 'Modify your internship activity record' : 'Draft notes or generate formal sentences with Gemini AI'}
       action={
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="ghost"
             size="sm"
@@ -493,20 +568,86 @@ export function EntryFormPage() {
             Back
           </Button>
           {!form.rawActivities && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleFillSample}
-              icon={<Lightbulb className="h-4 w-4 text-amber-500" />}
-              className="text-xs font-semibold"
-            >
-              Fill Sample
-            </Button>
+            <>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleFillSample}
+                icon={<Lightbulb className="h-4 w-4 text-amber-500" />}
+                className="text-xs font-semibold"
+              >
+                Fill Sample
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleFillHoliday}
+                className="text-xs font-semibold bg-white border-blue-200 text-blue-700 hover:bg-blue-50"
+                icon={<Calendar className="h-3.5 w-3.5 text-blue-600" />}
+              >
+                Public Holiday
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleFillMC}
+                className="text-xs font-semibold bg-white border-rose-200 text-rose-700 hover:bg-rose-50"
+                icon={<HeartPulse className="h-3.5 w-3.5 text-rose-500" />}
+              >
+                Sick Leave (MC)
+              </Button>
+            </>
           )}
         </div>
       }
     >
       <div className="space-y-6">
+        {/* Mandatory Fields Guidance Banner */}
+        <div className="rounded-2xl border border-blue-200/90 bg-gradient-to-r from-blue-50/90 via-sky-50/50 to-white p-4 text-xs shadow-2xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <div className="p-2 rounded-xl bg-blue-600 text-white shrink-0 mt-0.5 sm:mt-0 shadow-xs">
+                <Info className="h-4 w-4" />
+              </div>
+              <div>
+                <p className="font-bold text-slate-900 text-xs sm:text-sm">
+                  Logbook Requirements: What needs to be filled?
+                </p>
+                <p className="text-slate-600 mt-0.5 leading-relaxed">
+                  Only <span className="font-bold text-blue-700 underline">Date</span> and <span className="font-bold text-blue-700 underline">Activity Title</span> are required to save an entry as Completed. All other sections (daily notes, issues, category, pictures) are optional.
+                </p>
+                <p className="text-slate-500 mt-1">
+                  💡 Was yesterday an off-day or holiday? Click <strong>Public Holiday</strong> to automatically fill the log.
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 self-start sm:self-center shrink-0">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleFillHoliday}
+                className="bg-white border-blue-300 text-blue-700 hover:bg-blue-50 font-bold text-xs py-1.5 px-3 shadow-2xs"
+                icon={<Calendar className="h-3.5 w-3.5 text-blue-600" />}
+              >
+                Public Holiday
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleFillMC}
+                className="bg-white border-rose-200 text-rose-700 hover:bg-rose-50 font-bold text-xs py-1.5 px-3 shadow-2xs"
+                icon={<HeartPulse className="h-3.5 w-3.5 text-rose-500" />}
+              >
+                Sick Leave (MC)
+              </Button>
+            </div>
+          </div>
+        </div>
+
         {/* Top Details Card */}
         <Card className="p-5 space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
@@ -535,14 +676,18 @@ export function EntryFormPage() {
             {/* Activity Title */}
             <div className="md:col-span-2">
               <Input
+                ref={titleInputRef}
                 label="Activity Title"
                 type="text"
                 value={form.title}
-                onChange={(e) => setField('title', e.target.value)}
-                placeholder="e.g. Automated Integration Testing with Playwright"
+                onChange={(e) => {
+                  setField('title', e.target.value);
+                  if (errors.title) setErrors((prev) => ({ ...prev, title: '' }));
+                }}
+                placeholder="e.g. Automated Integration Testing, or Public Holiday"
                 error={errors.title}
-                required={form.status === 'completed'}
-                hint="Required when completing an entry. Drafts can be saved without title."
+                required={true}
+                hint="Required to mark an entry completed. (For holidays or leaves, type e.g. 'Public Holiday')."
                 maxLength={200}
               />
             </div>
@@ -769,26 +914,36 @@ export function EntryFormPage() {
 
           {/* Save Buttons */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-            <Button
-              type="button"
-              variant="outline"
-              className="w-full font-semibold py-2.5 bg-white border-slate-300 text-slate-700 hover:bg-slate-50"
-              onClick={() => handleSave('draft')}
-              loading={saving}
-              icon={<Clock className="h-4 w-4 text-slate-500" />}
-            >
-              Save as Draft
-            </Button>
-            <Button
-              type="button"
-              variant="primary"
-              className="w-full font-bold py-2.5 bg-blue-600 hover:bg-blue-700 text-white shadow-sm"
-              onClick={() => handleSave('completed')}
-              loading={saving}
-              icon={<CheckCircle2 className="h-4 w-4" />}
-            >
-              Complete & Save Entry
-            </Button>
+            <div>
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full font-semibold py-2.5 bg-white border-slate-300 text-slate-700 hover:bg-slate-50"
+                onClick={() => handleSave('draft')}
+                loading={saving}
+                icon={<Clock className="h-4 w-4 text-slate-500" />}
+              >
+                Save as Draft
+              </Button>
+              <p className="text-[11px] text-slate-500 text-center mt-1.5">
+                Saves progress anytime. No title or completed fields required.
+              </p>
+            </div>
+            <div>
+              <Button
+                type="button"
+                variant="primary"
+                className="w-full font-bold py-2.5 bg-blue-600 hover:bg-blue-700 text-white shadow-sm"
+                onClick={() => handleSave('completed')}
+                loading={saving}
+                icon={<CheckCircle2 className="h-4 w-4" />}
+              >
+                Complete & Save Entry
+              </Button>
+              <p className="text-[11px] text-slate-500 text-center mt-1.5">
+                Finalizes entry and counts toward attendance (requires Activity Title).
+              </p>
+            </div>
           </div>
 
           {unsaved && (
