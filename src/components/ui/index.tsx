@@ -72,17 +72,9 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
       <div className="flex flex-col gap-1.5">
         {label && (
           <label htmlFor={inputId} className="text-xs font-semibold text-slate-700 flex items-center justify-between">
-            <span className="flex items-center gap-1.5">
+            <span>
               {label}
-              {props.required ? (
-                <span className="text-[10px] font-bold text-rose-700 bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200">
-                  Required *
-                </span>
-              ) : (
-                <span className="text-[10px] font-normal text-slate-400">
-                  (Optional)
-                </span>
-              )}
+              {props.required && <span className="text-rose-500 font-bold ml-1">*</span>}
             </span>
           </label>
         )}
@@ -132,17 +124,9 @@ export function Textarea({ label, error, hint, className = '', id, ...props }: T
     <div className="flex flex-col gap-1.5">
       {label && (
         <label htmlFor={inputId} className="text-xs font-semibold text-slate-700 flex items-center justify-between">
-          <span className="flex items-center gap-1.5">
+          <span>
             {label}
-            {props.required ? (
-              <span className="text-[10px] font-bold text-rose-700 bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200">
-                Required *
-              </span>
-            ) : (
-              <span className="text-[10px] font-normal text-slate-400">
-                (Optional)
-              </span>
-            )}
+            {props.required && <span className="text-rose-500 font-bold ml-1">*</span>}
           </span>
         </label>
       )}

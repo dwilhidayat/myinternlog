@@ -18,8 +18,7 @@ import {
   Lightbulb,
   FileText,
   Calendar,
-  HeartPulse,
-  Info,
+  AlertCircle,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useLogbook } from '../contexts/LogbookContext';
@@ -423,29 +422,6 @@ export function EntryFormPage() {
     toast.success('Public Holiday template loaded! You can now click Complete & Save Entry.');
   };
 
-  const handleFillMC = () => {
-    setForm((prev) => ({
-      ...prev,
-      title: 'Medical Leave (MC)',
-      category: 'Medical Leave',
-      rawActivities: '- On approved medical leave with certified MC from doctor\n- Informed supervisor and teammates',
-      rawIssues: '',
-      rawSolutions: '',
-      rawKnowledge: '',
-      rawOutcomes: '- Rest and medical recovery',
-      rawReflection: '- Medical certificate submitted for company and faculty records',
-      genActivities: 'On authorized medical leave supported by a certified medical certificate (MC). Department supervisor was duly informed and pending duties were queued.',
-      genIssues: '',
-      genSolutions: '',
-      genKnowledge: '',
-      genOutcomes: 'Medical consultation completed and required rest taken for full recovery.',
-      genReflection: 'Formal medical leave documentation submitted in compliance with company and university internship regulations.',
-    }));
-    setErrors({});
-    setUnsaved(true);
-    toast.success('Medical Leave (MC) template loaded! You can now click Complete & Save Entry.');
-  };
-
   // ── Copy all text ─────────────────────────────────────────────────────────
 
   const handleCopyAll = async () => {
@@ -583,20 +559,10 @@ export function EntryFormPage() {
                 variant="outline"
                 size="sm"
                 onClick={handleFillHoliday}
-                className="text-xs font-semibold bg-white border-blue-200 text-blue-700 hover:bg-blue-50"
+                className="text-xs font-semibold bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
                 icon={<Calendar className="h-3.5 w-3.5 text-blue-600" />}
               >
                 Public Holiday
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={handleFillMC}
-                className="text-xs font-semibold bg-white border-rose-200 text-rose-700 hover:bg-rose-50"
-                icon={<HeartPulse className="h-3.5 w-3.5 text-rose-500" />}
-              >
-                Sick Leave (MC)
               </Button>
             </>
           )}
@@ -604,50 +570,6 @@ export function EntryFormPage() {
       }
     >
       <div className="space-y-6">
-        {/* Mandatory Fields Guidance Banner */}
-        <div className="rounded-2xl border border-blue-200/90 bg-gradient-to-r from-blue-50/90 via-sky-50/50 to-white p-4 text-xs shadow-2xs">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-start gap-3">
-              <div className="p-2 rounded-xl bg-blue-600 text-white shrink-0 mt-0.5 sm:mt-0 shadow-xs">
-                <Info className="h-4 w-4" />
-              </div>
-              <div>
-                <p className="font-bold text-slate-900 text-xs sm:text-sm">
-                  Logbook Requirements: What needs to be filled?
-                </p>
-                <p className="text-slate-600 mt-0.5 leading-relaxed">
-                  Only <span className="font-bold text-blue-700 underline">Date</span> and <span className="font-bold text-blue-700 underline">Activity Title</span> are required to save an entry as Completed. All other sections (daily notes, issues, category, pictures) are optional.
-                </p>
-                <p className="text-slate-500 mt-1">
-                  💡 Was yesterday an off-day or holiday? Click <strong>Public Holiday</strong> to automatically fill the log.
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2 self-start sm:self-center shrink-0">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={handleFillHoliday}
-                className="bg-white border-blue-300 text-blue-700 hover:bg-blue-50 font-bold text-xs py-1.5 px-3 shadow-2xs"
-                icon={<Calendar className="h-3.5 w-3.5 text-blue-600" />}
-              >
-                Public Holiday
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={handleFillMC}
-                className="bg-white border-rose-200 text-rose-700 hover:bg-rose-50 font-bold text-xs py-1.5 px-3 shadow-2xs"
-                icon={<HeartPulse className="h-3.5 w-3.5 text-rose-500" />}
-              >
-                Sick Leave (MC)
-              </Button>
-            </div>
-          </div>
-        </div>
-
         {/* Top Details Card */}
         <Card className="p-5 space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
@@ -912,50 +834,23 @@ export function EntryFormPage() {
             </Button>
           )}
 
-          {/* Missing Mandatory Field Error Banner */}
+          {/* Missing Field Alert */}
           {errors.title && (
-            <div className="rounded-2xl border-2 border-rose-300 bg-rose-50/95 p-4 shadow-sm">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex items-start gap-2.5">
-                  <div className="p-2 rounded-xl bg-rose-600 text-white shrink-0 mt-0.5 sm:mt-0">
-                    <AlertTriangle className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <p className="font-bold text-rose-950 text-sm flex items-center gap-1.5">
-                      <span>Mandatory Field Not Filled: Activity Title</span>
-                    </p>
-                    <p className="text-xs text-rose-800 mt-0.5">
-                      You need to enter an <strong>Activity Title</strong> above before clicking <strong>Complete & Save Entry</strong>.
-                    </p>
-                    <p className="text-[11px] text-rose-700 mt-1">
-                      If yesterday was a public holiday or day off, click <strong>Auto-Fill as Holiday</strong> on the right.
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={() => {
-                      titleInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                      titleInputRef.current?.focus();
-                    }}
-                    className="text-xs font-bold bg-white text-rose-700 border-rose-300 hover:bg-rose-100"
-                  >
-                    Go to Title Input ↑
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    onClick={handleFillHoliday}
-                    className="text-xs font-bold bg-rose-600 text-white hover:bg-rose-700 shadow-sm"
-                    icon={<Calendar className="h-3.5 w-3.5" />}
-                  >
-                    Auto-Fill as Holiday
-                  </Button>
-                </div>
+            <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800 flex items-center justify-between gap-3 shadow-2xs">
+              <div className="flex items-center gap-2">
+                <AlertCircle className="h-4 w-4 text-rose-600 shrink-0" />
+                <span>Please fill in the <strong>Activity Title</strong> above before completing this log.</span>
               </div>
+              <button
+                type="button"
+                onClick={() => {
+                  titleInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  titleInputRef.current?.focus();
+                }}
+                className="font-bold text-rose-700 hover:text-rose-900 underline shrink-0"
+              >
+                Go to field ↑
+              </button>
             </div>
           )}
 
