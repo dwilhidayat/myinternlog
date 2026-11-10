@@ -464,24 +464,24 @@ export function EntryFormPage() {
     const errs: Record<string, string> = {};
 
     if (!form.date) {
-      errs.date = 'Date is required.';
+      errs.date = 'You must select a Date before saving.';
     }
 
     if (status === 'completed' && !form.title.trim()) {
-      errs.title = 'Activity title is required when saving as completed.';
+      errs.title = 'You need to fill in this Activity Title to complete your entry (e.g. "Public Holiday" or your task title).';
     }
 
     setErrors(errs);
 
     if (Object.keys(errs).length > 0) {
       if (errs.title) {
-        toast.error('Activity Title is required to save as completed. (e.g. "Public Holiday" or your task title)', {
+        toast.error('You need to fill in the Activity Title before completing this log! (e.g. "Public Holiday")', {
           duration: 5000,
         });
         titleInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         titleInputRef.current?.focus();
       } else if (errs.date) {
-        toast.error('Please enter a valid date for this entry.');
+        toast.error('You need to select a Date for this entry before saving.');
       }
       return false;
     }
@@ -910,6 +910,53 @@ export function EntryFormPage() {
             >
               Copy All Generated Text to Clipboard
             </Button>
+          )}
+
+          {/* Missing Mandatory Field Error Banner */}
+          {errors.title && (
+            <div className="rounded-2xl border-2 border-rose-300 bg-rose-50/95 p-4 shadow-sm">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-start gap-2.5">
+                  <div className="p-2 rounded-xl bg-rose-600 text-white shrink-0 mt-0.5 sm:mt-0">
+                    <AlertTriangle className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <p className="font-bold text-rose-950 text-sm flex items-center gap-1.5">
+                      <span>Mandatory Field Not Filled: Activity Title</span>
+                    </p>
+                    <p className="text-xs text-rose-800 mt-0.5">
+                      You need to enter an <strong>Activity Title</strong> above before clicking <strong>Complete & Save Entry</strong>.
+                    </p>
+                    <p className="text-[11px] text-rose-700 mt-1">
+                      If yesterday was a public holiday or day off, click <strong>Auto-Fill as Holiday</strong> on the right.
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      titleInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                      titleInputRef.current?.focus();
+                    }}
+                    className="text-xs font-bold bg-white text-rose-700 border-rose-300 hover:bg-rose-100"
+                  >
+                    Go to Title Input ↑
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={handleFillHoliday}
+                    className="text-xs font-bold bg-rose-600 text-white hover:bg-rose-700 shadow-sm"
+                    icon={<Calendar className="h-3.5 w-3.5" />}
+                  >
+                    Auto-Fill as Holiday
+                  </Button>
+                </div>
+              </div>
+            </div>
           )}
 
           {/* Save Buttons */}

@@ -1,7 +1,7 @@
 // Shared Modern UI components for MyInternLog
 
 import React from 'react';
-import { Loader2 } from 'lucide-react';
+import { Loader2, AlertCircle } from 'lucide-react';
 
 // ─── Button ─────────────────────────────────────────────────────────────────
 
@@ -72,9 +72,17 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
       <div className="flex flex-col gap-1.5">
         {label && (
           <label htmlFor={inputId} className="text-xs font-semibold text-slate-700 flex items-center justify-between">
-            <span>
+            <span className="flex items-center gap-1.5">
               {label}
-              {props.required && <span className="text-rose-500 ml-1 font-bold">*</span>}
+              {props.required ? (
+                <span className="text-[10px] font-bold text-rose-700 bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200">
+                  Required *
+                </span>
+              ) : (
+                <span className="text-[10px] font-normal text-slate-400">
+                  (Optional)
+                </span>
+              )}
             </span>
           </label>
         )}
@@ -92,13 +100,18 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
               focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10
               disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed
               ${icon ? 'pl-10' : ''}
-              ${error ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/10' : ''}
+              ${error ? 'border-rose-500 ring-2 ring-rose-500/10 focus:border-rose-600 focus:ring-rose-500/20' : ''}
               ${className}`}
             {...props}
           />
         </div>
         {hint && !error && <p className="text-xs text-slate-500 font-normal">{hint}</p>}
-        {error && <p className="text-xs font-semibold text-rose-600">{error}</p>}
+        {error && (
+          <p className="text-xs font-semibold text-rose-700 flex items-center gap-1.5 bg-rose-50 px-2.5 py-1.5 rounded-lg border border-rose-200">
+            <AlertCircle className="h-3.5 w-3.5 text-rose-600 shrink-0" />
+            <span>{error}</span>
+          </p>
+        )}
       </div>
     );
   }
@@ -118,9 +131,19 @@ export function Textarea({ label, error, hint, className = '', id, ...props }: T
   return (
     <div className="flex flex-col gap-1.5">
       {label && (
-        <label htmlFor={inputId} className="text-xs font-semibold text-slate-700">
-          {label}
-          {props.required && <span className="text-rose-500 ml-1 font-bold">*</span>}
+        <label htmlFor={inputId} className="text-xs font-semibold text-slate-700 flex items-center justify-between">
+          <span className="flex items-center gap-1.5">
+            {label}
+            {props.required ? (
+              <span className="text-[10px] font-bold text-rose-700 bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200">
+                Required *
+              </span>
+            ) : (
+              <span className="text-[10px] font-normal text-slate-400">
+                (Optional)
+              </span>
+            )}
+          </span>
         </label>
       )}
       <textarea
@@ -129,12 +152,17 @@ export function Textarea({ label, error, hint, className = '', id, ...props }: T
           shadow-xs transition-all duration-150 outline-none min-h-[90px]
           focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10
           disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed
-          ${error ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/10' : ''}
+          ${error ? 'border-rose-500 ring-2 ring-rose-500/10 focus:border-rose-600 focus:ring-rose-500/20' : ''}
           ${className}`}
         {...props}
       />
       {hint && !error && <p className="text-xs text-slate-500 font-normal">{hint}</p>}
-      {error && <p className="text-xs font-semibold text-rose-600">{error}</p>}
+      {error && (
+        <p className="text-xs font-semibold text-rose-700 flex items-center gap-1.5 bg-rose-50 px-2.5 py-1.5 rounded-lg border border-rose-200">
+          <AlertCircle className="h-3.5 w-3.5 text-rose-600 shrink-0" />
+          <span>{error}</span>
+        </p>
+      )}
     </div>
   );
 }
