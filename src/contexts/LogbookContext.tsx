@@ -72,6 +72,21 @@ export function LogbookProvider({ children }: { children: React.ReactNode }) {
     }
   }, [user, refreshEntries, loadSettings]);
 
+  // Auto-sync whenever user returns or switches to this browser tab (e.g. on mobile phone)
+  useEffect(() => {
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible' && user) {
+        refreshEntries();
+      }
+    };
+    window.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('focus', handleVisibility);
+    return () => {
+      window.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('focus', handleVisibility);
+    };
+  }, [user, refreshEntries]);
+
   const getEntry = async (id: string): Promise<LogbookEntry | null> => {
     if (!user) return null;
     return fetchEntry(user.uid, id);

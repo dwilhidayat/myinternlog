@@ -17,7 +17,7 @@ import { generateId } from '../utils/helpers';
 
 // ─── LOCAL STORAGE FALLBACK HELPERS ─────────────────────────────────────────
 
-function withTimeout<T>(promise: Promise<T>, ms = 2000): Promise<T> {
+function withTimeout<T>(promise: Promise<T>, ms = 10000): Promise<T> {
   return Promise.race([
     promise,
     new Promise<T>((_, reject) =>
@@ -106,12 +106,32 @@ export async function fetchEntries(userId: string): Promise<LogbookEntry[]> {
 
   try {
     const q = query(ENTRIES_COL(userId), orderBy('date', 'desc'));
-    const snap = await withTimeout(getDocs(q), 2000);
-    const list = snap.docs.map((d) => ({ id: d.id, ...d.data() } as LogbookEntry));
-    if (list.length > 0) {
-      saveLocalEntries(userId, list);
+    const snap = await withTimeout(getDocs(q), 10000);
+    const cloudList = snap.docs.map((d) => ({ id: d.id, ...d.data() } as LogbookEntry));
+
+    // Two-way sync: Check if there are local entries saved during offline/timeout
+    const local = getLocalEntries(userId);
+    const unsynced = local.filter(
+      (loc) => !cloudList.some((c) => c.id === loc.id || (c.date === loc.date && c.title === loc.title))
+    );
+
+    if (unsynced.length > 0) {
+      for (const item of unsynced) {
+        try {
+          const { id: _id, ...rest } = item;
+          const ref = await addDoc(ENTRIES_COL(userId), rest);
+          cloudList.push({ ...item, id: ref.id });
+        } catch {
+          cloudList.push(item);
+        }
+      }
+      cloudList.sort((a, b) => b.date.localeCompare(a.date));
     }
-    return list;
+
+    if (cloudList.length > 0) {
+      saveLocalEntries(userId, cloudList);
+    }
+    return cloudList;
   } catch {
     return getLocalEntries(userId);
   }

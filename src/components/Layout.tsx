@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
+import { toast } from 'react-hot-toast';
 import {
   LayoutDashboard,
   BookOpen,
@@ -10,6 +11,7 @@ import {
   GraduationCap,
   ChevronRight,
   ShieldCheck,
+  RefreshCw,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useLogbook } from '../contexts/LogbookContext';
@@ -213,8 +215,21 @@ export function Sidebar() {
 
 export function TopHeader() {
   const location = useLocation();
-  const { settings } = useLogbook();
+  const { settings, refreshEntries } = useLogbook();
+  const [syncing, setSyncing] = useState(false);
   const aiReady = isAiConfigured(settings.geminiApiKey);
+
+  const handleSync = async () => {
+    setSyncing(true);
+    try {
+      await refreshEntries();
+      toast.success('Synced latest logbook entries from cloud.');
+    } catch {
+      toast.error('Sync failed. Please check your connection.');
+    } finally {
+      setSyncing(false);
+    }
+  };
 
   // Derive friendly page name
   const pageTitles: Record<string, string> = {
@@ -241,6 +256,17 @@ export function TopHeader() {
       </div>
 
       <div className="flex items-center gap-2">
+        <button
+          onClick={handleSync}
+          disabled={syncing}
+          className={`p-1.5 text-slate-400 hover:text-blue-600 hover:bg-slate-100 rounded-lg transition-colors ${
+            syncing ? 'animate-spin text-blue-600' : ''
+          }`}
+          title="Sync & refresh entries from Cloud"
+        >
+          <RefreshCw className="h-4 w-4" />
+        </button>
+
         {aiReady ? (
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200/70">
             <Sparkles className="h-3 w-3 text-blue-600" />
