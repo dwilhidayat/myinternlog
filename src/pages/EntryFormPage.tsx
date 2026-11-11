@@ -15,9 +15,7 @@ import {
   CheckCircle2,
   Clock,
   ArrowLeft,
-  Lightbulb,
   FileText,
-  Calendar,
   AlertCircle,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
@@ -383,22 +381,6 @@ export function EntryFormPage() {
     }
   };
 
-  const handleFillSample = () => {
-    setForm((prev) => ({
-      ...prev,
-      title: prev.title || 'Learning Automated Testing and System Integration',
-      category: prev.category || 'Quality Assurance & Automation',
-      rawActivities: '- Configured Playwright automated browser test suite\n- Built end-to-end test scenarios for authentication\n- Reviewed test assertions with supervisor',
-      rawIssues: '- Test execution failed due to dynamic element locators and timeout latency',
-      rawSolutions: '- Replaced brittle XPath locators with data-testid attributes and configured explicit wait conditions',
-      rawKnowledge: '- Mastered Page Object Model design pattern and automated UI assertions',
-      rawOutcomes: '- All 12 automated test cases passed green with under 15 seconds runtime',
-      rawReflection: '- Ready to integrate the test suite into the CI/CD deployment pipeline',
-    }));
-    setUnsaved(true);
-    toast.success('Sample work notes loaded.');
-  };
-
   const handleFillHoliday = () => {
     setForm((prev) => ({
       ...prev,
@@ -532,7 +514,7 @@ export function EntryFormPage() {
     <PageWrapper
       maxWidth="5xl"
       title={isEditing ? 'Edit Logbook Entry' : 'New Logbook Entry'}
-      subtitle={isEditing ? 'Modify your internship activity record' : 'Draft notes or generate formal sentences with Gemini AI'}
+      subtitle={isEditing ? 'Modify your internship activity record' : 'Record daily tasks, challenges, and learning outcomes'}
       action={
         <div className="flex flex-wrap items-center gap-2">
           <Button
@@ -543,29 +525,6 @@ export function EntryFormPage() {
           >
             Back
           </Button>
-          {!form.rawActivities && (
-            <>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleFillSample}
-                icon={<Lightbulb className="h-4 w-4 text-amber-500" />}
-                className="text-xs font-semibold"
-              >
-                Fill Sample
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={handleFillHoliday}
-                className="text-xs font-semibold bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
-                icon={<Calendar className="h-3.5 w-3.5 text-blue-600" />}
-              >
-                Public Holiday
-              </Button>
-            </>
-          )}
         </div>
       }
     >
@@ -591,7 +550,6 @@ export function EntryFormPage() {
                 value={form.date}
                 onChange={(e) => setField('date', e.target.value)}
                 required
-                hint="Preserves historical dates when recording past entries."
               />
             </div>
 
@@ -606,25 +564,47 @@ export function EntryFormPage() {
                   setField('title', e.target.value);
                   if (errors.title) setErrors((prev) => ({ ...prev, title: '' }));
                 }}
-                placeholder="e.g. Automated Integration Testing, or Public Holiday"
+                placeholder="e.g. Automated Integration Testing with Playwright"
                 error={errors.title}
                 required={true}
-                hint="Required to mark an entry completed. (For holidays or leaves, type e.g. 'Public Holiday')."
                 maxLength={200}
               />
             </div>
           </div>
 
           {/* Activity Category */}
-          <Input
-            label="Activity Category (Optional)"
-            type="text"
-            value={form.category}
-            onChange={(e) => setField('category', e.target.value)}
-            placeholder="e.g. Quality Assurance, Cloud Engineering, Frontend (or leave blank)"
-            hint="Completely optional. You can leave this blank or type any category."
-            maxLength={100}
-          />
+          <div className="space-y-1.5">
+            <Input
+              label="Activity Category"
+              type="text"
+              value={form.category}
+              onChange={(e) => setField('category', e.target.value)}
+              placeholder="e.g. Technical Development, Quality Assurance, Public Holiday"
+              maxLength={100}
+            />
+            <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+              <span className="text-[11px] text-slate-400 font-medium">Suggestions:</span>
+              {['Technical Development', 'Project Work', 'Meeting', 'Public Holiday', 'Medical Leave'].map((tag) => (
+                <button
+                  key={tag}
+                  type="button"
+                  onClick={() => {
+                    if (tag === 'Public Holiday') {
+                      handleFillHoliday();
+                    } else {
+                      setField('category', tag);
+                      if (tag === 'Medical Leave' && !form.title) {
+                        setField('title', 'Medical Leave (MC)');
+                      }
+                    }
+                  }}
+                  className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors cursor-pointer"
+                >
+                  {tag}
+                </button>
+              ))}
+            </div>
+          </div>
         </Card>
 
         {/* Pictures / Screenshots */}
@@ -723,7 +703,7 @@ export function EntryFormPage() {
                 Daily Activity Details
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
-                Type rough bullet notes. Click <strong>Generate Logbook Content</strong> to expand them into formal university sentences.
+                Type notes or bullet points. Use <strong>Generate with AI</strong> to transform them into formal internship records.
               </p>
             </div>
 
@@ -736,7 +716,7 @@ export function EntryFormPage() {
               loading={generatingAll}
               disabled={!aiReady}
             >
-              {generatingAll ? 'Writing...' : 'Generate with Gemini'}
+              {generatingAll ? 'Generating...' : 'Generate with AI'}
             </Button>
           </div>
 
@@ -818,7 +798,7 @@ export function EntryFormPage() {
             loading={generatingAll}
             disabled={!aiReady}
           >
-            {generatingAll ? 'Gemini AI is writing... (usually 4–8s)' : 'Generate Logbook Content with AI'}
+            {generatingAll ? 'Generating formal entries...' : 'Generate with AI'}
           </Button>
 
           {/* Copy all generated text */}
@@ -868,7 +848,7 @@ export function EntryFormPage() {
                 Save as Draft
               </Button>
               <p className="text-[11px] text-slate-500 text-center mt-1.5">
-                Saves progress anytime. No title or completed fields required.
+                Saves your progress as a draft.
               </p>
             </div>
             <div>
@@ -883,7 +863,7 @@ export function EntryFormPage() {
                 Complete & Save Entry
               </Button>
               <p className="text-[11px] text-slate-500 text-center mt-1.5">
-                Finalizes entry and counts toward attendance (requires Activity Title).
+                Submits entry and logs attendance.
               </p>
             </div>
           </div>

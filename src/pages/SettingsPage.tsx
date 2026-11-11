@@ -139,7 +139,7 @@ export function SettingsPage() {
               </div>
             </div>
             <span className="hidden sm:inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white">
-              Spark Tier (Free)
+              Online
             </span>
           </div>
         )}
@@ -155,7 +155,7 @@ export function SettingsPage() {
                 <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
                   Gemini AI Writing Key
                 </h3>
-                <p className="text-xs text-blue-700 font-medium">100% Free · Client-Side Execution</p>
+                <p className="text-xs text-blue-700 font-medium">Direct Client Integration</p>
               </div>
             </div>
 
@@ -165,7 +165,7 @@ export function SettingsPage() {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-800 hover:underline"
             >
-              <span>Get Free Key</span>
+              <span>Get API Key</span>
               <ExternalLink className="h-3 w-3" />
             </a>
           </div>
@@ -247,7 +247,6 @@ export function SettingsPage() {
               onChange={handleChange('organisation')}
               required
               placeholder="e.g. Perodua HQ Rawang"
-              hint="Default: Perodua HQ Rawang"
             />
             <Input
               label="Department / Unit"
@@ -255,7 +254,6 @@ export function SettingsPage() {
               onChange={handleChange('department')}
               required
               placeholder="e.g. Innovation and Digital Excellence (I-Dex)"
-              hint="Default: Innovation and Digital Excellence (I-Dex)"
             />
           </div>
         </Card>
@@ -348,7 +346,7 @@ export function SettingsPage() {
           Backup & Data Preservation
         </h3>
         <p className="text-xs text-slate-500 mb-4">
-          Export your complete logbook archive at any time to preserve records independently of free-tier limits or online connectivity.
+          Export your complete logbook archive at any time to preserve records locally or for external backup.
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -373,16 +371,14 @@ export function SettingsPage() {
         </div>
       </div>
 
-      {/* Zero Cost Notice */}
+      {/* Data Storage & Privacy */}
       <div className="mt-6">
-        <AlertBox type="info">
-          <p className="font-bold text-xs mb-1">Zero-Cost Guarantee & Architecture</p>
-          <ul className="text-xs space-y-1 list-disc list-inside text-blue-900/90 leading-relaxed">
-            <li>Zero paid subscriptions: Runs completely on the free Firebase Spark plan.</li>
-            <li>Photos are automatically compressed to ensure smooth multi-device performance within free quotas.</li>
-            <li>Gemini AI connects directly via your free Google AI Studio key with zero usage fees.</li>
-          </ul>
-        </AlertBox>
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 text-xs text-slate-600 shadow-2xs">
+          <p className="font-semibold text-slate-900 mb-1">Data Storage & Privacy</p>
+          <p className="leading-relaxed text-slate-500">
+            Your logbook entries and attachments are stored securely in your private cloud account. AI prompts are sent directly to the Gemini API using your personal key with no intermediate data retention.
+          </p>
+        </div>
       </div>
     </PageWrapper>
   );

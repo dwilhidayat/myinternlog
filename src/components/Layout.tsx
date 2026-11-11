@@ -1,21 +1,16 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
-import { toast } from 'react-hot-toast';
 import {
   LayoutDashboard,
   BookOpen,
   PlusCircle,
   Settings,
   LogOut,
-  Sparkles,
   GraduationCap,
   ChevronRight,
-  ShieldCheck,
-  RefreshCw,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useLogbook } from '../contexts/LogbookContext';
-import { isAiConfigured } from '../services/aiService';
 import { getInternshipWeek, todayISO } from '../utils/helpers';
 
 const navItems = [
@@ -58,10 +53,9 @@ export function BottomNav() {
 }
 
 export function Sidebar() {
-  const { user, signOut, isLocalMode } = useAuth();
+  const { user, signOut } = useAuth();
   const { settings, entries } = useLogbook();
   const navigate = useNavigate();
-  const aiReady = isAiConfigured(settings.geminiApiKey);
 
   const today = todayISO();
   const currentWeek = getInternshipWeek(today, settings.internshipStart);
@@ -165,27 +159,8 @@ export function Sidebar() {
         </div>
       </nav>
 
-      {/* Footer / User & System Status */}
-      <div className="p-3 border-t border-slate-100 bg-slate-50/50 space-y-2">
-        {/* Status Pills */}
-        <div className="flex items-center justify-between px-1 text-[11px]">
-          <div className="flex items-center gap-1.5 text-slate-600">
-            <span className={`w-2 h-2 rounded-full ${aiReady ? 'bg-emerald-500' : 'bg-amber-500'}`} />
-            <span className="font-medium">{aiReady ? 'Gemini 3.5 Ready' : 'Key Needed'}</span>
-          </div>
-          {isLocalMode ? (
-            <span className="text-[10px] bg-amber-100/80 text-amber-800 px-1.5 py-0.5 rounded font-semibold">
-              Offline
-            </span>
-          ) : (
-            <span className="flex items-center gap-1 text-[10px] text-emerald-700 font-semibold bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200/60">
-              <ShieldCheck className="h-3 w-3" />
-              Cloud Sync
-            </span>
-          )}
-        </div>
-
-        {/* User Card */}
+      {/* Footer / User Profile */}
+      <div className="p-3 border-t border-slate-100 bg-slate-50/50">
         <div className="flex items-center justify-between p-2 rounded-xl bg-white border border-slate-200/70">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 font-bold text-xs flex items-center justify-center flex-shrink-0">
@@ -215,23 +190,8 @@ export function Sidebar() {
 
 export function TopHeader() {
   const location = useLocation();
-  const { settings, refreshEntries } = useLogbook();
-  const [syncing, setSyncing] = useState(false);
-  const aiReady = isAiConfigured(settings.geminiApiKey);
+  const { settings } = useLogbook();
 
-  const handleSync = async () => {
-    setSyncing(true);
-    try {
-      await refreshEntries();
-      toast.success('Synced latest logbook entries from cloud.');
-    } catch {
-      toast.error('Sync failed. Please check your connection.');
-    } finally {
-      setSyncing(false);
-    }
-  };
-
-  // Derive friendly page name
   const pageTitles: Record<string, string> = {
     '/': 'Dashboard',
     '/logbook': 'Logbook Entries',
@@ -256,31 +216,9 @@ export function TopHeader() {
       </div>
 
       <div className="flex items-center gap-2">
-        <button
-          onClick={handleSync}
-          disabled={syncing}
-          className={`p-1.5 text-slate-400 hover:text-blue-600 hover:bg-slate-100 rounded-lg transition-colors ${
-            syncing ? 'animate-spin text-blue-600' : ''
-          }`}
-          title="Sync & refresh entries from Cloud"
-        >
-          <RefreshCw className="h-4 w-4" />
-        </button>
-
-        {aiReady ? (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200/70">
-            <Sparkles className="h-3 w-3 text-blue-600" />
-            <span className="hidden sm:inline">AI Assistant Active</span>
-          </span>
-        ) : (
-          <NavLink
-            to="/settings"
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition-colors"
-          >
-            <Sparkles className="h-3 w-3 text-amber-600" />
-            <span>Connect Gemini</span>
-          </NavLink>
-        )}
+        <span className="text-xs font-medium text-slate-500 bg-slate-100/90 px-2.5 py-1 rounded-lg">
+          {new Date().toLocaleDateString('en-MY', { weekday: 'short', day: 'numeric', month: 'short' })}
+        </span>
       </div>
     </header>
   );

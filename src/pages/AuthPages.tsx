@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { Input, Button, AlertBox } from '../components/ui';
-import { GraduationCap, Sparkles } from 'lucide-react';
+import { GraduationCap } from 'lucide-react';
 
 function parseFirebaseError(code: string, rawMessage?: string): string {
   const map: Record<string, string> = {
@@ -110,14 +110,6 @@ export function LoginPage() {
                 Create one now
               </Link>
             </p>
-          </div>
-        </div>
-
-        {/* Feature Pill */}
-        <div className="mt-6 text-center">
-          <div className="inline-flex items-center gap-2 text-xs font-medium text-slate-500 bg-white/70 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-slate-200/60 shadow-2xs">
-            <Sparkles className="h-3.5 w-3.5 text-blue-600" />
-            <span>Zero paid Blaze plan needed · Free Firebase Spark</span>
           </div>
         </div>
       </div>
