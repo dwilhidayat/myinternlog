@@ -2,14 +2,11 @@ import { useNavigate } from 'react-router-dom';
 import {
   PlusCircle,
   BookOpen,
-  Clock,
   Calendar,
   Building2,
   ArrowRight,
   Sparkles,
   FileCheck,
-  Flame,
-  Check,
   BarChart3,
 } from 'lucide-react';
 import { useLogbook } from '../contexts/LogbookContext';
@@ -23,6 +20,7 @@ import {
 } from '../components/ui';
 import { formatDate, getInternshipWeek, todayISO } from '../utils/helpers';
 import { differenceInCalendarDays, parseISO } from 'date-fns';
+import { AttendanceCalendar } from '../components/AttendanceCalendar';
 
 export function DashboardPage() {
   const { entries, settings, loadingEntries } = useLogbook();
@@ -64,38 +62,7 @@ export function DashboardPage() {
   }
   const sortedCategories = Object.entries(categoryCounts).sort(([, a], [, b]) => b - a);
 
-  // ─── 3. Current Work Week Attendance Tracker (Monday to Friday) ──────────────
-  const now = new Date();
-  const currentDayOfWeek = now.getDay(); // 0 is Sunday, 1 is Monday ...
-  const distanceToMonday = (currentDayOfWeek + 6) % 7;
-  const monday = new Date(now);
-  monday.setDate(now.getDate() - distanceToMonday);
-
-  const currentWorkWeek = [0, 1, 2, 3, 4].map((offset) => {
-    const d = new Date(monday);
-    d.setDate(monday.getDate() + offset);
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const dayNum = String(d.getDate()).padStart(2, '0');
-    const iso = `${y}-${m}-${dayNum}`;
-
-    const dayName = d.toLocaleDateString('en-MY', { weekday: 'short' });
-    const formattedShort = d.toLocaleDateString('en-MY', { month: 'short', day: 'numeric' });
-    const entryForDay = entries.find((e) => e.date === iso);
-    const isToday = iso === today;
-    const isFuture = iso > today;
-
-    return {
-      iso,
-      dayName,
-      formattedShort,
-      entry: entryForDay,
-      isToday,
-      isFuture,
-    };
-  });
-
-  // Calculate streak (consecutive recent days logged)
+  // ─── 3. Streak Calculation (consecutive recent days logged) ──────────────────
   let streak = 0;
   const uniqueDates = new Set(entries.map((e) => e.date));
   const sortedDatesDesc = Array.from(uniqueDates).sort().reverse();
@@ -191,94 +158,15 @@ export function DashboardPage() {
         <div className="absolute -right-12 -bottom-12 w-64 h-64 rounded-full bg-blue-600/10 blur-3xl pointer-events-none" />
       </div>
 
-      {/* ─── Current Week Attendance / Consistency Grid ─────────────────────── */}
-      <Card className="p-5 sm:p-6 mb-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 mb-4">
-          <div>
-            <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-              <Calendar className="h-4.5 w-4.5 text-blue-600" />
-              This Week's Attendance & Log Status
-            </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Workdays for the current week (Monday through Friday)
-            </p>
-          </div>
-
-          {streak > 0 && (
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold">
-              <Flame className="h-4 w-4 text-amber-600 fill-amber-500" />
-              <span>{streak}-Day Logging Streak!</span>
-            </div>
-          )}
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-          {currentWorkWeek.map((day) => {
-            const hasEntry = Boolean(day.entry);
-            const isCompleted = day.entry?.status === 'completed';
-
-            return (
-              <div
-                key={day.iso}
-                className={`rounded-2xl p-3.5 border transition-all ${
-                  day.isToday
-                    ? 'border-blue-500 bg-blue-50/40 ring-2 ring-blue-500/20'
-                    : hasEntry
-                    ? 'border-slate-200 bg-white'
-                    : 'border-slate-200/80 bg-slate-50/60'
-                }`}
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <span className={`text-xs font-bold ${day.isToday ? 'text-blue-700' : 'text-slate-600'}`}>
-                    {day.dayName}
-                  </span>
-                  <span className="text-[11px] font-medium text-slate-400">
-                    {day.formattedShort}
-                  </span>
-                </div>
-
-                <div className="mt-2">
-                  {hasEntry ? (
-                    <button
-                      onClick={() => navigate(`/entries/${day.entry?.id}`)}
-                      className="w-full text-left group"
-                    >
-                      <div className="flex items-center gap-1.5 mb-1">
-                        {isCompleted ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
-                            <Check className="h-3 w-3 text-emerald-600 stroke-[3]" />
-                            Done
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">
-                            <Clock className="h-3 w-3 text-amber-600" />
-                            Draft
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-xs font-semibold text-slate-800 group-hover:text-blue-600 line-clamp-1 transition-colors mt-1">
-                        {day.entry?.title || '(Draft Entry)'}
-                      </p>
-                    </button>
-                  ) : day.isFuture ? (
-                    <span className="text-xs text-slate-400 italic flex items-center gap-1 py-1">
-                      Upcoming
-                    </span>
-                  ) : (
-                    <button
-                      onClick={() => navigate(`/entries/new?date=${day.iso}`)}
-                      className="w-full text-xs font-semibold text-blue-700 hover:text-blue-800 hover:bg-blue-50 border border-blue-200/80 rounded-xl py-1.5 px-2 flex items-center justify-center gap-1 transition-colors"
-                    >
-                      <PlusCircle className="h-3.5 w-3.5" />
-                      <span>Log Day</span>
-                    </button>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </Card>
+      {/* ─── Attendance & Log Status Calendar (Month & Week Views) ─────────── */}
+      <AttendanceCalendar
+        entries={entries}
+        internshipStart={settings.internshipStart}
+        internshipEnd={settings.internshipEnd}
+        streak={streak}
+        onSelectDate={(iso) => navigate(`/entries/new?date=${iso}`)}
+        onSelectEntry={(id) => navigate(`/entries/${id}`)}
+      />
 
       {/* ─── Bottom Layout: Recent Entries & Placement Info ──────────────────── */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
