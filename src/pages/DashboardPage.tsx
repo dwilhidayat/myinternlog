@@ -7,14 +7,10 @@ import {
   Building2,
   ArrowRight,
   Sparkles,
-  FileText,
-  Layers,
   FileCheck,
-  ImageIcon,
   Flame,
   Check,
   BarChart3,
-  Lightbulb,
 } from 'lucide-react';
 import { useLogbook } from '../contexts/LogbookContext';
 import {
@@ -24,7 +20,6 @@ import {
   PageWrapper,
   Spinner,
   EmptyState,
-  StatCard,
 } from '../components/ui';
 import { formatDate, getInternshipWeek, todayISO } from '../utils/helpers';
 import { differenceInCalendarDays, parseISO } from 'date-fns';
@@ -36,8 +31,6 @@ export function DashboardPage() {
   const today = todayISO();
   const currentWeek = getInternshipWeek(today, settings.internshipStart);
   const totalEntries = entries.length;
-  const completedEntries = entries.filter((e) => e.status === 'completed').length;
-  const draftEntries = entries.filter((e) => e.status === 'draft').length;
   const recentEntries = entries.slice(0, 5);
 
   // ─── 1. Placement Timeline Calculations ──────────────────────────────────────
@@ -63,48 +56,7 @@ export function DashboardPage() {
     // fallback
   }
 
-  // ─── 2. Deep Statistical Analytics based on Inserted Content ─────────────────
-  const uniqueDates = new Set(entries.map((e) => e.date));
-  const uniqueDaysLogged = uniqueDates.size;
-  const estimatedHours = uniqueDaysLogged * 8; // standard 8 working hours per day
-
-  let totalWords = 0;
-  let totalPhotos = 0;
-  let entriesWithIssues = 0;
-  let entriesWithSolutions = 0;
-  let entriesWithKnowledge = 0;
-  let entriesWithAi = 0;
-
-  for (const e of entries) {
-    const combined = [
-      e.rawActivities, e.genActivities,
-      e.rawIssues, e.genIssues,
-      e.rawSolutions, e.genSolutions,
-      e.rawKnowledge, e.genKnowledge,
-      e.rawOutcomes, e.genOutcomes,
-      e.rawReflection, e.genReflection,
-    ].filter(Boolean).join(' ');
-
-    if (combined) {
-      const words = combined.trim().split(/\s+/).filter(Boolean).length;
-      totalWords += words;
-    }
-
-    totalPhotos += (e.images || []).length;
-    if (e.rawIssues || e.genIssues) entriesWithIssues++;
-    if (e.rawSolutions || e.genSolutions) entriesWithSolutions++;
-    if (e.rawKnowledge || e.genKnowledge) entriesWithKnowledge++;
-    if (e.genActivities) entriesWithAi++;
-  }
-
-  const avgWordsPerEntry = totalEntries > 0 ? Math.round(totalWords / totalEntries) : 0;
-  const problemResolutionRate = entriesWithIssues > 0
-    ? Math.round((entriesWithSolutions / entriesWithIssues) * 100)
-    : 100;
-  const completionRate = totalEntries > 0 ? Math.round((completedEntries / totalEntries) * 100) : 0;
-  const aiAdoptionRate = totalEntries > 0 ? Math.round((entriesWithAi / totalEntries) * 100) : 0;
-
-  // ─── 3. Category Distribution ────────────────────────────────────────────────
+  // ─── 2. Category Distribution ────────────────────────────────────────────────
   const categoryCounts: Record<string, number> = {};
   for (const e of entries) {
     const cat = e.category?.trim() || 'General Tasks';
@@ -112,7 +64,7 @@ export function DashboardPage() {
   }
   const sortedCategories = Object.entries(categoryCounts).sort(([, a], [, b]) => b - a);
 
-  // ─── 4. Current Work Week Attendance Tracker (Monday to Friday) ──────────────
+  // ─── 3. Current Work Week Attendance Tracker (Monday to Friday) ──────────────
   const now = new Date();
   const currentDayOfWeek = now.getDay(); // 0 is Sunday, 1 is Monday ...
   const distanceToMonday = (currentDayOfWeek + 6) % 7;
@@ -145,6 +97,7 @@ export function DashboardPage() {
 
   // Calculate streak (consecutive recent days logged)
   let streak = 0;
+  const uniqueDates = new Set(entries.map((e) => e.date));
   const sortedDatesDesc = Array.from(uniqueDates).sort().reverse();
   if (sortedDatesDesc.length > 0) {
     let checkDate = parseISO(sortedDatesDesc[0]);
@@ -238,34 +191,6 @@ export function DashboardPage() {
         <div className="absolute -right-12 -bottom-12 w-64 h-64 rounded-full bg-blue-600/10 blur-3xl pointer-events-none" />
       </div>
 
-      {/* ─── 4 Primary Metric Cards ────────────────────────────────────────── */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
-        <StatCard
-          title="Total Logged Entries"
-          value={totalEntries}
-          subtitle={`${completedEntries} done (${completionRate}%) · ${draftEntries} drafts`}
-          icon={<Layers className="h-5 w-5 text-blue-600" />}
-        />
-        <StatCard
-          title="Active Days Worked"
-          value={uniqueDaysLogged}
-          subtitle={`~${estimatedHours} documented hours`}
-          icon={<Calendar className="h-5 w-5 text-indigo-600" />}
-        />
-        <StatCard
-          title="Total Words Written"
-          value={totalWords.toLocaleString()}
-          subtitle={`Avg. ${avgWordsPerEntry} words / entry`}
-          icon={<FileText className="h-5 w-5 text-emerald-600" />}
-        />
-        <StatCard
-          title="Evidence Photos"
-          value={totalPhotos}
-          subtitle="Attached screenshots"
-          icon={<ImageIcon className="h-5 w-5 text-amber-600" />}
-        />
-      </div>
-
       {/* ─── Current Week Attendance / Consistency Grid ─────────────────────── */}
       <Card className="p-5 sm:p-6 mb-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 mb-4">
@@ -354,101 +279,6 @@ export function DashboardPage() {
           })}
         </div>
       </Card>
-
-      {/* ─── Detailed Statistics Breakdown Grid ─────────────────────────────── */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
-        {/* Category Breakdown (Col 1 & 2) */}
-        <Card className="p-5 sm:p-6 lg:col-span-2">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
-            <div>
-              <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                <BarChart3 className="h-4.5 w-4.5 text-blue-600" />
-                Category Distribution
-              </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Breakdown of tasks and project areas recorded
-              </p>
-            </div>
-            <span className="text-xs font-bold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg">
-              {sortedCategories.length} Categories
-            </span>
-          </div>
-
-          {sortedCategories.length === 0 ? (
-            <div className="text-center py-8 text-slate-500 text-xs">
-              No categories recorded yet. Specify categories when creating entries to see the distribution.
-            </div>
-          ) : (
-            <div className="space-y-3.5">
-              {sortedCategories.map(([cat, count]) => {
-                const percent = Math.round((count / Math.max(1, totalEntries)) * 100);
-                return (
-                  <div key={cat} className="space-y-1.5">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-semibold text-slate-800">{cat}</span>
-                      <span className="text-slate-600 font-medium">
-                        {count} {count === 1 ? 'entry' : 'entries'} ({percent}%)
-                      </span>
-                    </div>
-                    <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden border border-slate-200/60">
-                      <div
-                        className="h-full bg-blue-600 rounded-full transition-all duration-300"
-                        style={{ width: `${percent}%` }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </Card>
-
-        {/* Quality & Problem Solving Metrics (Col 3) */}
-        <Card className="p-5 sm:p-6 space-y-4">
-          <div className="pb-3 border-b border-slate-100">
-            <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-              <Lightbulb className="h-4.5 w-4.5 text-amber-500" />
-              Learning Quality
-            </h3>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Reflection & problem resolution statistics
-            </p>
-          </div>
-
-          {/* Problem Resolution Rate */}
-          <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
-            <div className="flex items-center justify-between text-xs font-semibold mb-1">
-              <span className="text-slate-700">Problem Resolution Rate</span>
-              <span className="text-blue-700 font-bold">{problemResolutionRate}%</span>
-            </div>
-            <p className="text-[11px] text-slate-500">
-              {entriesWithSolutions} of {entriesWithIssues} challenges documented have solutions.
-            </p>
-          </div>
-
-          {/* Knowledge Captured */}
-          <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
-            <div className="flex items-center justify-between text-xs font-semibold mb-1">
-              <span className="text-slate-700">Skills & Knowledge Captured</span>
-              <span className="text-emerald-700 font-bold">{entriesWithKnowledge} logs</span>
-            </div>
-            <p className="text-[11px] text-slate-500">
-              Entries containing new technical concepts or tools learned.
-            </p>
-          </div>
-
-          {/* AI Assistance Rate */}
-          <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
-            <div className="flex items-center justify-between text-xs font-semibold mb-1">
-              <span className="text-slate-700">AI Sentence Polishing Rate</span>
-              <span className="text-indigo-700 font-bold">{aiAdoptionRate}%</span>
-            </div>
-            <p className="text-[11px] text-slate-500">
-              {entriesWithAi} logs expanded into formal university sentences with Gemini.
-            </p>
-          </div>
-        </Card>
-      </div>
 
       {/* ─── Bottom Layout: Recent Entries & Placement Info ──────────────────── */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -601,6 +431,41 @@ export function DashboardPage() {
               Update Placement Details
             </Button>
           </Card>
+
+          {/* Category Distribution */}
+          {sortedCategories.length > 0 && (
+            <Card className="p-5">
+              <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
+                <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                  <BarChart3 className="h-4 w-4 text-blue-600" />
+                  Category Breakdown
+                </h3>
+                <span className="text-[11px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">
+                  {sortedCategories.length}
+                </span>
+              </div>
+
+              <div className="space-y-3">
+                {sortedCategories.map(([cat, count]) => {
+                  const percent = Math.round((count / Math.max(1, totalEntries)) * 100);
+                  return (
+                    <div key={cat} className="space-y-1">
+                      <div className="flex justify-between items-center text-xs">
+                        <span className="font-semibold text-slate-700 truncate max-w-[170px]">{cat}</span>
+                        <span className="font-bold text-slate-900">{count} ({percent}%)</span>
+                      </div>
+                      <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-blue-600 rounded-full"
+                          style={{ width: `${percent}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </Card>
+          )}
 
           {/* Monthly Breakdown History */}
           {months.length > 0 && (
