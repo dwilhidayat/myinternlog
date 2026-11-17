@@ -4,7 +4,6 @@ import {
   FileSpreadsheet,
   FileCode,
   CheckCircle2,
-  Sparkles,
   ShieldCheck,
   Building2,
   GraduationCap,
@@ -144,18 +143,18 @@ export function SettingsPage() {
           </div>
         )}
 
-        {/* Gemini AI Key Section */}
-        <Card className="p-6 border-blue-200/80 bg-white shadow-xs">
-          <div className="flex items-center justify-between pb-3 border-b border-blue-100/80 mb-4">
+        {/* Gemini Writing Key Section */}
+        <Card className="p-6 border-slate-200/90 bg-white shadow-xs">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
             <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-xl bg-blue-50 text-blue-600">
-                <Sparkles className="h-4 w-4" />
+              <div className="p-2 rounded-xl bg-slate-100 text-slate-700">
+                <Key className="h-4 w-4" />
               </div>
               <div>
                 <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
-                  Gemini AI Writing Key
+                  Gemini API Writing Key
                 </h3>
-                <p className="text-xs text-blue-700 font-medium">Direct Client Integration</p>
+                <p className="text-xs text-slate-500">Client-Side Integration for Formal Sentence Assistance</p>
               </div>
             </div>
 

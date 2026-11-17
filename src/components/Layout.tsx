@@ -82,10 +82,8 @@ export function Sidebar() {
             <h1 className="font-extrabold text-slate-900 text-base leading-tight tracking-tight">
               MyInternLog
             </h1>
-            <p className="text-[11px] font-medium text-slate-500 flex items-center gap-1 mt-0.5">
-              <span>Smart Logbook</span>
-              <span className="text-slate-300">•</span>
-              <span className="text-blue-600 font-semibold">AI Powered</span>
+            <p className="text-[11px] font-medium text-slate-500 mt-0.5">
+              Industrial Training System
             </p>
           </div>
         </div>

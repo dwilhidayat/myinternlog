@@ -67,7 +67,6 @@ describe('AttendanceCalendar Component', () => {
     );
 
     expect(screen.getByText(/Attendance & Log Status/i)).toBeDefined();
-    expect(screen.getByText(/3-Day Streak!/i)).toBeDefined();
     // Week days header
     expect(screen.getByText('Mon')).toBeDefined();
     expect(screen.getByText('Fri')).toBeDefined();

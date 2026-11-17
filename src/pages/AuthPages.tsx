@@ -55,8 +55,8 @@ export function LoginPage() {
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
             MyInternLog
           </h1>
-          <p className="text-slate-500 text-sm mt-1.5 font-medium flex items-center justify-center gap-1.5">
-            <span>AI-Powered Internship Documentation</span>
+          <p className="text-slate-500 text-sm mt-1.5 font-medium">
+            Industrial Training & Attendance Record
           </p>
         </div>
 

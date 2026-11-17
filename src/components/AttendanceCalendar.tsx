@@ -3,7 +3,6 @@ import {
   Calendar as CalendarIcon,
   ChevronLeft,
   ChevronRight,
-  Flame,
   Check,
   Clock,
   PlusCircle,
@@ -33,7 +32,7 @@ interface AttendanceCalendarProps {
   entries: LogbookEntry[];
   internshipStart?: string;
   internshipEnd?: string;
-  streak: number;
+  streak?: number;
   onSelectDate: (dateIso: string) => void;
   onSelectEntry: (entryId: string) => void;
 }
@@ -41,7 +40,6 @@ interface AttendanceCalendarProps {
 export function AttendanceCalendar({
   entries,
   internshipStart,
-  streak,
   onSelectDate,
   onSelectEntry,
 }: AttendanceCalendarProps) {
@@ -135,18 +133,10 @@ export function AttendanceCalendar({
       {/* ─── Header & Controls ──────────────────────────────────────────────── */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100 mb-4">
         <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-              <CalendarIcon className="h-4.5 w-4.5 text-blue-600" />
-              Attendance & Log Status
-            </h2>
-            {streak > 0 && (
-              <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-bold">
-                <Flame className="h-3.5 w-3.5 text-amber-600 fill-amber-500" />
-                {streak}-Day Streak!
-              </span>
-            )}
-          </div>
+          <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+            <CalendarIcon className="h-4.5 w-4.5 text-blue-600" />
+            Attendance & Log Status
+          </h2>
           <p className="text-xs text-slate-500 mt-0.5">
             {viewMode === 'month'
               ? 'Select any date to view records or fill in unlogged days'

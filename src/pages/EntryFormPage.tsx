@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams, Link, useSearchParams } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import {
-  Sparkles,
+  Wand2,
   Upload,
   X,
   Eye,
@@ -141,11 +141,11 @@ function GeneratedSection({
   if (!value) return null;
 
   return (
-    <div className="mt-3 pt-3 border-t border-blue-100/80 bg-blue-50/30 -mx-4 px-4 pb-2 rounded-b-2xl">
+    <div className="mt-3 pt-3 border-t border-slate-200/90 bg-slate-50/60 -mx-4 px-4 pb-2 rounded-b-2xl">
       <div className="flex items-center justify-between mb-1.5 gap-2">
-        <span className="text-[11px] font-bold text-blue-700 uppercase tracking-wider flex items-center gap-1.5">
-          <Sparkles className="h-3.5 w-3.5 text-blue-600" />
-          <span>Polished Formal English</span>
+        <span className="text-[11px] font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+          <span>Formal Academic Record</span>
         </span>
         <div className="flex gap-1.5">
           <button
@@ -699,7 +699,7 @@ export function EntryFormPage() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 mb-4">
             <div>
               <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-blue-600" />
+                <FileText className="h-4 w-4 text-blue-600" />
                 Daily Activity Details
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
@@ -709,14 +709,14 @@ export function EntryFormPage() {
 
             <Button
               type="button"
-              variant="primary"
+              variant="outline"
               size="sm"
-              icon={<Sparkles className="h-4 w-4" />}
+              icon={<Wand2 className="h-3.5 w-3.5 text-blue-600" />}
               onClick={handleGenerateAll}
               loading={generatingAll}
               disabled={!aiReady}
             >
-              {generatingAll ? 'Generating...' : 'Generate with AI'}
+              {generatingAll ? 'Generating...' : 'Formalize with AI'}
             </Button>
           </div>
 
@@ -769,8 +769,8 @@ export function EntryFormPage() {
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <div>
                 <p className="font-bold text-xs text-blue-950 flex items-center gap-1.5">
-                  <Sparkles className="h-3.5 w-3.5 text-blue-600" />
-                  Gemini AI Key Not Connected
+                  <Wand2 className="h-3.5 w-3.5 text-blue-600" />
+                  Gemini Writing Key Not Connected
                 </p>
                 <p className="mt-0.5 text-xs text-blue-800 leading-relaxed">
                   To enable one-click formal sentence writing, enter your free Gemini API key in Settings.
@@ -793,7 +793,7 @@ export function EntryFormPage() {
             type="button"
             className="w-full text-base font-bold py-3 bg-blue-600 hover:bg-blue-700 text-white shadow-sm"
             size="lg"
-            icon={<Sparkles className="h-5 w-5" />}
+            icon={<Wand2 className="h-4.5 w-4.5" />}
             onClick={handleGenerateAll}
             loading={generatingAll}
             disabled={!aiReady}
