@@ -520,10 +520,10 @@ export function EntryFormPage() {
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => navigate('/logbook')}
+            onClick={() => navigate('/')}
             icon={<ArrowLeft className="h-4 w-4" />}
           >
-            Back
+            Back to Dashboard
           </Button>
         </div>
       }

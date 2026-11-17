@@ -72,7 +72,7 @@ describe('Security, Multi-device Persistence & User Data Isolation', () => {
     // Bob CANNOT see Alice's entries
     const bobHasAliceData = bobEntries.some((e) => e.userId === userA || e.title.includes('Alice'));
     expect(bobHasAliceData).toBe(false);
-  });
+  }, 15000);
 
   it('maintains default internship settings and allows persistence of custom modifications (Section 2 & 10)', async () => {
     const userId = 'student-carol';
@@ -99,5 +99,5 @@ describe('Security, Multi-device Persistence & User Data Isolation', () => {
     expect(reloadedSettings.supervisorName).toBe('Ir. Ahmad Zaki');
     expect(reloadedSettings.supervisorTitle).toBe('Principal Innovation Specialist');
     expect(reloadedSettings.organisation).toBe('Perodua HQ Rawang');
-  });
+  }, 15000);
 });

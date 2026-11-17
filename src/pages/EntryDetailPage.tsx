@@ -92,7 +92,7 @@ export function EntryDetailPage() {
     return (
       <PageWrapper maxWidth="5xl" title="Entry Not Found">
         <p className="text-slate-500">This entry could not be found. It may have been deleted.</p>
-        <Button className="mt-4" onClick={() => navigate('/logbook')}>Back to Logbook</Button>
+        <Button className="mt-4" onClick={() => navigate('/')}>Back to Dashboard</Button>
       </PageWrapper>
     );
   }
@@ -188,9 +188,9 @@ export function EntryDetailPage() {
           variant="ghost"
           size="sm"
           icon={<ArrowLeft className="h-4 w-4" />}
-          onClick={() => navigate('/logbook')}
+          onClick={() => navigate('/')}
         >
-          Back to Logbook
+          Back to Dashboard
         </Button>
 
         <div className="flex items-center gap-2">
