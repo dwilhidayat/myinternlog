@@ -22,7 +22,7 @@ const navItems = [
 
 export function BottomNav() {
   return (
-    <nav className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200/80 md:hidden z-40 safe-bottom">
+    <nav className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200/80 md:hidden z-40 pb-[max(env(safe-area-inset-bottom),0.35rem)]">
       <div className="flex items-center justify-around px-2 py-1">
         {navItems.map(({ to, icon: Icon, label }) => (
           <NavLink
@@ -30,8 +30,8 @@ export function BottomNav() {
             to={to}
             end={to === '/'}
             className={({ isActive }) =>
-              `flex flex-col items-center justify-center gap-1 py-1.5 px-3 rounded-xl text-xs font-semibold transition-all duration-150 min-w-0 flex-1
-              ${isActive ? 'text-blue-600 bg-blue-50/70' : 'text-slate-500 hover:text-slate-800'}`
+              `flex flex-col items-center justify-center gap-1 py-1 px-2 rounded-xl text-xs font-semibold transition-all duration-150 min-w-0 flex-1 min-h-[46px]
+              ${isActive ? 'text-blue-600 bg-blue-50/80' : 'text-slate-500 hover:text-slate-800'}`
             }
           >
             {({ isActive }) => (
@@ -42,7 +42,7 @@ export function BottomNav() {
                     <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-blue-500 ring-2 ring-white" />
                   )}
                 </div>
-                <span className="truncate text-[11px] leading-tight">{label}</span>
+                <span className="truncate text-[11px] leading-tight font-medium">{label}</span>
               </>
             )}
           </NavLink>

@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { Input, Button, AlertBox } from '../components/ui';
-import { GraduationCap } from 'lucide-react';
+import { Input, PasswordInput, Button, AlertBox } from '../components/ui';
+import { GraduationCap, ShieldCheck, Cloud, FileText } from 'lucide-react';
 
 function parseFirebaseError(code: string, rawMessage?: string): string {
   const map: Record<string, string> = {
@@ -78,9 +78,8 @@ export function LoginPage() {
               autoComplete="email"
               placeholder="student@example.com"
             />
-            <Input
+            <PasswordInput
               label="Password"
-              type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
@@ -90,7 +89,7 @@ export function LoginPage() {
             <Button
               type="submit"
               loading={loading}
-              className="w-full py-2.5 font-bold text-sm bg-blue-600 hover:bg-blue-700 shadow-sm shadow-blue-500/25 mt-2"
+              className="w-full h-11 font-bold text-sm bg-blue-600 hover:bg-blue-700 shadow-sm shadow-blue-500/25 mt-2"
               size="lg"
             >
               Sign In to Logbook
@@ -111,6 +110,22 @@ export function LoginPage() {
               </Link>
             </p>
           </div>
+        </div>
+
+        {/* Institutional Trust Indicators */}
+        <div className="mt-6 flex items-center justify-center gap-5 text-[11px] font-medium text-slate-500">
+          <span className="flex items-center gap-1.5">
+            <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+            <span>Private & Isolated</span>
+          </span>
+          <span className="flex items-center gap-1.5">
+            <Cloud className="h-3.5 w-3.5 text-blue-600" />
+            <span>Cloud Sync</span>
+          </span>
+          <span className="flex items-center gap-1.5">
+            <FileText className="h-3.5 w-3.5 text-slate-600" />
+            <span>Word Export</span>
+          </span>
         </div>
       </div>
     </div>
@@ -183,18 +198,17 @@ export function RegisterPage() {
               autoComplete="email"
               placeholder="student@example.com"
             />
-            <Input
+            <PasswordInput
               label="Password"
-              type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
               autoComplete="new-password"
               placeholder="At least 6 characters"
+              hint="Must contain a minimum of 6 characters."
             />
-            <Input
+            <PasswordInput
               label="Confirm Password"
-              type="password"
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
               required
@@ -204,7 +218,7 @@ export function RegisterPage() {
             <Button
               type="submit"
               loading={loading}
-              className="w-full py-2.5 font-bold text-sm bg-blue-600 hover:bg-blue-700 shadow-sm shadow-blue-500/25 mt-2"
+              className="w-full h-11 font-bold text-sm bg-blue-600 hover:bg-blue-700 shadow-sm shadow-blue-500/25 mt-2"
               size="lg"
             >
               Register & Start Logging

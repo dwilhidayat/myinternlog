@@ -14,7 +14,7 @@ import {
   Badge,
   Button,
   PageWrapper,
-  Spinner,
+  Skeleton,
   EmptyState,
 } from '../components/ui';
 import { formatDate, getInternshipWeek, todayISO } from '../utils/helpers';
@@ -202,9 +202,18 @@ export function DashboardPage() {
           </div>
 
           {loadingEntries ? (
-            <Card className="flex justify-center py-16">
-              <Spinner size="lg" />
-            </Card>
+            <div className="space-y-3">
+              {[1, 2, 3].map((i) => (
+                <Card key={i} className="p-4 space-y-2.5">
+                  <div className="flex items-center gap-2">
+                    <Skeleton className="h-4 w-28 rounded-md" />
+                    <Skeleton className="h-4 w-16 rounded-md" />
+                  </div>
+                  <Skeleton className="h-5 w-3/4 rounded-md" />
+                  <Skeleton className="h-4 w-full rounded-md" />
+                </Card>
+              ))}
+            </div>
           ) : recentEntries.length === 0 ? (
             <Card className="p-8">
               <EmptyState

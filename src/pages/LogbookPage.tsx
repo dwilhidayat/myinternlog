@@ -26,7 +26,7 @@ import {
   Badge,
   Button,
   PageWrapper,
-  Spinner,
+  Skeleton,
   EmptyState,
   ConfirmDialog,
 } from '../components/ui';
@@ -409,9 +409,19 @@ export function LogbookPage() {
 
       {/* Entry List / Grid */}
       {loadingEntries ? (
-        <Card className="flex justify-center py-20">
-          <Spinner size="lg" />
-        </Card>
+        <div className={viewMode === 'grid' ? 'grid grid-cols-1 md:grid-cols-2 gap-4' : 'space-y-3'}>
+          {[1, 2, 3, 4].map((i) => (
+            <Card key={i} className="p-5 space-y-3">
+              <div className="flex items-center justify-between">
+                <Skeleton className="h-4 w-28 rounded-md" />
+                <Skeleton className="h-5 w-20 rounded-full" />
+              </div>
+              <Skeleton className="h-5 w-3/4 rounded-md" />
+              <Skeleton className="h-4 w-full rounded-md" />
+              <Skeleton className="h-4 w-2/3 rounded-md" />
+            </Card>
+          ))}
+        </div>
       ) : filtered.length === 0 ? (
         <Card className="p-8">
           <EmptyState

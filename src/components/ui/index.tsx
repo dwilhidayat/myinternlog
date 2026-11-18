@@ -1,7 +1,7 @@
 // Shared Modern UI components for MyInternLog
 
-import React from 'react';
-import { Loader2, AlertCircle } from 'lucide-react';
+import React, { useState } from 'react';
+import { Loader2, AlertCircle, Eye, EyeOff, Lock } from 'lucide-react';
 
 // ─── Button ─────────────────────────────────────────────────────────────────
 
@@ -23,25 +23,25 @@ export function Button({
   ...props
 }: ButtonProps) {
   const base =
-    'inline-flex items-center justify-center gap-2 font-medium rounded-xl transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 shadow-xs select-none';
+    'inline-flex items-center justify-center gap-2 font-medium rounded-xl transition-all duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-600 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 shadow-xs select-none cursor-pointer';
   const sizes = {
-    sm: 'px-3 py-1.5 text-xs font-semibold',
-    md: 'px-4 py-2 text-sm',
-    lg: 'px-5 py-2.5 text-base font-semibold',
+    sm: 'h-8 px-3 text-xs font-semibold',
+    md: 'h-10 px-4 text-sm font-semibold',
+    lg: 'h-11 px-5 text-base font-semibold',
   };
   const variants = {
     primary:
-      'bg-blue-600 text-white hover:bg-blue-700 active:bg-blue-800 shadow-sm shadow-blue-600/20 focus-visible:outline-blue-600',
+      'bg-blue-600 text-white hover:bg-blue-700 active:bg-blue-800 shadow-sm shadow-blue-600/20 focus-visible:ring-blue-600',
     gradient:
-      'bg-blue-600 text-white hover:bg-blue-700 active:bg-blue-800 shadow-sm shadow-blue-600/20 focus-visible:outline-blue-600',
+      'bg-blue-600 text-white hover:bg-blue-700 active:bg-blue-800 shadow-sm shadow-blue-600/20 focus-visible:ring-blue-600',
     secondary:
-      'bg-slate-100 text-slate-800 hover:bg-slate-200 active:bg-slate-300 border border-slate-200',
+      'bg-slate-100 text-slate-800 hover:bg-slate-200 active:bg-slate-300 border border-slate-200/90 focus-visible:ring-slate-400',
     danger:
-      'bg-rose-600 text-white hover:bg-rose-700 active:bg-rose-800 shadow-sm shadow-rose-600/20 focus-visible:outline-rose-600',
+      'bg-rose-600 text-white hover:bg-rose-700 active:bg-rose-800 shadow-sm shadow-rose-600/20 focus-visible:ring-rose-600',
     ghost:
-      'text-slate-700 hover:bg-slate-100 active:bg-slate-200 shadow-none border-transparent',
+      'text-slate-700 hover:bg-slate-100 active:bg-slate-200 shadow-none border-transparent focus-visible:ring-slate-400',
     outline:
-      'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 hover:text-slate-900 hover:border-slate-400 active:bg-slate-100 shadow-none',
+      'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 hover:text-slate-900 hover:border-slate-400 active:bg-slate-100 shadow-none focus-visible:ring-slate-400',
   };
 
   return (
@@ -50,7 +50,7 @@ export function Button({
       disabled={disabled || loading}
       {...props}
     >
-      {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : icon}
+      {loading ? <Loader2 className="h-4 w-4 animate-spin shrink-0" /> : icon}
       {children}
     </button>
   );
@@ -63,39 +63,57 @@ export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> 
   error?: string;
   hint?: string;
   icon?: React.ReactNode;
+  action?: React.ReactNode;
 }
 
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ label, error, hint, icon, className = '', id, ...props }, ref) => {
+  ({ label, error, hint, icon, action, className = '', id, maxLength, value, ...props }, ref) => {
     const inputId = id || label?.toLowerCase().replace(/\s+/g, '-');
+    const charCount = typeof value === 'string' ? value.length : undefined;
+
     return (
       <div className="flex flex-col gap-1.5">
-        {label && (
-          <label htmlFor={inputId} className="text-xs font-semibold text-slate-700 flex items-center justify-between">
-            <span>
-              {label}
-              {props.required && <span className="text-rose-500 font-bold ml-1">*</span>}
-            </span>
-          </label>
+        {(label || maxLength) && (
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
+            {label && (
+              <label htmlFor={inputId}>
+                <span>{label}</span>
+                {props.required && <span className="text-rose-500 font-bold ml-1">*</span>}
+              </label>
+            )}
+            {maxLength && charCount !== undefined && (
+              <span className="text-[11px] font-normal text-slate-400 tabular-nums">
+                {charCount}/{maxLength}
+              </span>
+            )}
+          </div>
         )}
         <div className="relative flex items-center">
           {icon && (
-            <div className="absolute left-3 text-slate-400 pointer-events-none flex items-center">
+            <div className="absolute left-3.5 text-slate-400 pointer-events-none flex items-center">
               {icon}
             </div>
           )}
           <input
             ref={ref}
             id={inputId}
-            className={`w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 
-              shadow-xs transition-all duration-150 outline-none
-              focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10
+            maxLength={maxLength}
+            value={value}
+            className={`w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 
+              shadow-xs transition-all duration-150 outline-hidden
+              focus:border-blue-600 focus:ring-3 focus:ring-blue-600/15
               disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed
               ${icon ? 'pl-10' : ''}
+              ${action ? 'pr-10' : ''}
               ${error ? 'border-rose-500 ring-2 ring-rose-500/10 focus:border-rose-600 focus:ring-rose-500/20' : ''}
               ${className}`}
             {...props}
           />
+          {action && (
+            <div className="absolute right-2.5 flex items-center text-slate-400">
+              {action}
+            </div>
+          )}
         </div>
         {hint && !error && <p className="text-xs text-slate-500 font-normal">{hint}</p>}
         {error && (
@@ -110,6 +128,41 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
 );
 Input.displayName = 'Input';
 
+// ─── Password Input ─────────────────────────────────────────────────────────
+
+export interface PasswordInputProps extends Omit<InputProps, 'type' | 'action'> {
+  showToggle?: boolean;
+}
+
+export const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
+  ({ showToggle = true, icon = <Lock className="h-4 w-4 text-slate-400" />, ...props }, ref) => {
+    const [showPassword, setShowPassword] = useState(false);
+
+    return (
+      <Input
+        ref={ref}
+        type={showPassword ? 'text' : 'password'}
+        icon={icon}
+        action={
+          showToggle ? (
+            <button
+              type="button"
+              tabIndex={-1}
+              onClick={() => setShowPassword((prev) => !prev)}
+              className="p-1 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+            >
+              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
+          ) : undefined
+        }
+        {...props}
+      />
+    );
+  }
+);
+PasswordInput.displayName = 'PasswordInput';
+
 // ─── Textarea ────────────────────────────────────────────────────────────────
 
 export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
@@ -118,23 +171,34 @@ export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextArea
   hint?: string;
 }
 
-export function Textarea({ label, error, hint, className = '', id, ...props }: TextareaProps) {
+export function Textarea({ label, error, hint, className = '', id, maxLength, value, ...props }: TextareaProps) {
   const inputId = id || label?.toLowerCase().replace(/\s+/g, '-');
+  const charCount = typeof value === 'string' ? value.length : undefined;
+
   return (
     <div className="flex flex-col gap-1.5">
-      {label && (
-        <label htmlFor={inputId} className="text-xs font-semibold text-slate-700 flex items-center justify-between">
-          <span>
-            {label}
-            {props.required && <span className="text-rose-500 font-bold ml-1">*</span>}
-          </span>
-        </label>
+      {(label || maxLength) && (
+        <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
+          {label && (
+            <label htmlFor={inputId}>
+              <span>{label}</span>
+              {props.required && <span className="text-rose-500 font-bold ml-1">*</span>}
+            </label>
+          )}
+          {maxLength && charCount !== undefined && (
+            <span className="text-[11px] font-normal text-slate-400 tabular-nums">
+              {charCount}/{maxLength}
+            </span>
+          )}
+        </div>
       )}
       <textarea
         id={inputId}
+        maxLength={maxLength}
+        value={value}
         className={`w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400
-          shadow-xs transition-all duration-150 outline-none min-h-[90px]
-          focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10
+          shadow-xs transition-all duration-150 outline-hidden min-h-[90px] leading-relaxed
+          focus:border-blue-600 focus:ring-3 focus:ring-blue-600/15
           disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed
           ${error ? 'border-rose-500 ring-2 ring-rose-500/10 focus:border-rose-600 focus:ring-rose-500/20' : ''}
           ${className}`}
@@ -148,6 +212,17 @@ export function Textarea({ label, error, hint, className = '', id, ...props }: T
         </p>
       )}
     </div>
+  );
+}
+
+// ─── Skeleton ────────────────────────────────────────────────────────────────
+
+export function Skeleton({ className = '' }: { className?: string }) {
+  return (
+    <div
+      className={`animate-pulse bg-slate-200/80 rounded-xl ${className}`}
+      aria-hidden="true"
+    />
   );
 }
 
@@ -368,14 +443,14 @@ export function StatCard({
   className?: string;
 }) {
   return (
-    <Card className={`p-4 flex items-start justify-between gap-3 ${className}`}>
-      <div>
-        <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">{title}</p>
-        <p className="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums tracking-tight">{value}</p>
-        {subtitle && <p className="text-xs text-slate-500 mt-1">{subtitle}</p>}
+    <Card className={`p-4 sm:p-5 flex items-start justify-between gap-3 ${className}`}>
+      <div className="min-w-0">
+        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{title}</p>
+        <p className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1 tabular-nums tracking-tight">{value}</p>
+        {subtitle && <p className="text-xs text-slate-500 mt-1 truncate">{subtitle}</p>}
       </div>
       {icon && (
-        <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/60 text-slate-600">
+        <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-slate-700 shrink-0">
           {icon}
         </div>
       )}
