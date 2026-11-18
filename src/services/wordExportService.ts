@@ -19,6 +19,8 @@ import {
   ImageRun,
   BorderStyle,
   PageOrientation,
+  Footer,
+  PageNumber,
 } from 'docx';
 import type { LogbookEntry, UserSettings } from '../types';
 import { formatDate, getInternshipWeek, downloadBlob, convertWebpToJpeg } from '../utils/helpers';
@@ -201,29 +203,21 @@ async function fetchImageData(url: string): Promise<Uint8Array | null> {
 
 // ─── Main export function ───────────────────────────────────────────────────
 
-export interface ExportResult {
-  success: boolean;
-  warning?: string;
-  filename: string;
-  estimatedPages: number;
-}
+// ─── Entry Paragraph Builder ───────────────────────────────────────────────
 
-export async function exportToWord(
+export async function buildEntryParagraphs(
   entry: LogbookEntry,
   settings: UserSettings,
-): Promise<ExportResult> {
+  includePhotos = true,
+): Promise<{ children: Paragraph[]; fit: PageFitAnalysis }> {
   const week = getInternshipWeek(entry.date, settings.internshipStart);
   const dateLabel = formatDate(entry.date);
-
-  // 1. Analyze fit
   const fit = analyzeOnePageFit(entry, settings);
-
-  // 2. Select layout config based on fit
   const isCompact = fit.compactNeeded;
   const config: LayoutConfig = {
-    bodySize: isCompact ? 20 : 21,         // 10pt if compact, 10.5pt if standard
-    smallSize: 18,                         // 9pt
-    headingSize: isCompact ? 21 : 22,      // 10.5pt / 11pt
+    bodySize: isCompact ? 20 : 21,
+    smallSize: 18,
+    headingSize: isCompact ? 21 : 22,
     paragraphSpacing: isCompact
       ? { before: 10, after: 15 }
       : { before: 15, after: 25 },
@@ -233,17 +227,16 @@ export async function exportToWord(
     compactMode: isCompact,
   };
 
-  // 3. Build document children
   const children: Paragraph[] = [];
 
-  // Title
+  // Entry Title
   children.push(
     new Paragraph({
       children: [
         new TextRun({
           text: entry.title || '(Untitled Daily Entry)',
           font: FONT,
-          size: isCompact ? 24 : 26, // 12pt / 13pt
+          size: isCompact ? 24 : 26,
           bold: true,
           color: '102a43',
         }),
@@ -263,10 +256,10 @@ export async function exportToWord(
     children.push(makeLabel('Supervisor', settings.supervisorName.trim(), config));
   }
 
-  // Small spacer after metadata
+  // Small spacer
   children.push(new Paragraph({ children: [], spacing: { before: 0, after: isCompact ? 30 : 50 } }));
 
-  // Populated Sections ONLY (Empty sections MUST NOT appear)
+  // Populated Sections ONLY
   for (const sec of SECTIONS) {
     const text = entry[sec.genField as keyof LogbookEntry] as string;
     if (!text?.trim()) continue;
@@ -275,55 +268,237 @@ export async function exportToWord(
   }
 
   // Selected Images
-  const exportImages = entry.images.filter((img) => img.includeInExport);
-
-  if (exportImages.length > 0) {
-    children.push(makeHeading('Activity Photos & Screenshots', config));
-
-    for (const img of exportImages) {
-      let data = await fetchImageData(img.storageUrl);
-      if (!data) continue;
-
-      const isWebp = img.fileName.toLowerCase().endsWith('.webp');
-      const isPng = img.fileName.toLowerCase().endsWith('.png');
-
-      let imageType: 'png' | 'jpg' = isPng ? 'png' : 'jpg';
-
-      // Convert webp to jpeg if needed
-      if (isWebp) {
-        data = await convertWebpToJpeg(data);
-        imageType = 'jpg';
-      }
-
-      // Responsive sizing within printable width
-      // Max image height ~140px, width up to 300px to maintain 1 page
-      const imgWidthPx = isCompact ? 220 : 260;
-      const imgHeightPx = Math.round(imgWidthPx * 0.6);
-
-      try {
-        children.push(
-          new Paragraph({
-            children: [
-              new ImageRun({
-                data,
-                transformation: {
-                  width: imgWidthPx,
-                  height: imgHeightPx,
-                },
-                type: imageType,
-              }),
-            ],
-            spacing: { before: 20, after: 20 },
-            alignment: AlignmentType.LEFT,
-          }),
-        );
-      } catch {
-        // Skip corrupted or unrenderable image
+  if (includePhotos) {
+    const exportImages = entry.images.filter((img) => img.includeInExport);
+    if (exportImages.length > 0) {
+      children.push(makeHeading('Activity Photos & Screenshots', config));
+      for (const img of exportImages) {
+        let data = await fetchImageData(img.storageUrl);
+        if (!data) continue;
+        const isWebp = img.fileName.toLowerCase().endsWith('.webp');
+        const isPng = img.fileName.toLowerCase().endsWith('.png');
+        let imageType: 'png' | 'jpg' = isPng ? 'png' : 'jpg';
+        if (isWebp) {
+          data = await convertWebpToJpeg(data);
+          imageType = 'jpg';
+        }
+        const imgWidthPx = isCompact ? 220 : 260;
+        const imgHeightPx = Math.round(imgWidthPx * 0.6);
+        try {
+          children.push(
+            new Paragraph({
+              children: [
+                new ImageRun({
+                  data,
+                  transformation: {
+                    width: imgWidthPx,
+                    height: imgHeightPx,
+                  },
+                  type: imageType,
+                }),
+              ],
+              spacing: { before: 20, after: 20 },
+              alignment: AlignmentType.LEFT,
+            }),
+          );
+        } catch {
+          // Skip unrenderable image
+        }
       }
     }
   }
 
-  // 4. Assemble Word Document
+  return { children, fit };
+}
+
+// ─── Cover Page Section Builder ─────────────────────────────────────────────
+
+export function buildCoverPageSection(
+  settings: UserSettings,
+  options: {
+    scopeTitle: string;
+    totalEntries: number;
+    studentName?: string;
+    dateRangeText?: string;
+  },
+) {
+  const children: Paragraph[] = [
+    // Top spacer
+    new Paragraph({ children: [], spacing: { before: 1800, after: 0 } }),
+
+    // University Name
+    new Paragraph({
+      alignment: AlignmentType.CENTER,
+      children: [
+        new TextRun({
+          text: (settings.university || 'UNIVERSITI UTARA MALAYSIA').toUpperCase(),
+          font: FONT,
+          size: 26,
+          bold: true,
+          color: '1e3a8a',
+        }),
+      ],
+      spacing: { before: 0, after: 180 },
+    }),
+
+    // Document Title
+    new Paragraph({
+      alignment: AlignmentType.CENTER,
+      children: [
+        new TextRun({
+          text: 'INDUSTRIAL TRAINING LOGBOOK DOSSIER',
+          font: FONT,
+          size: 34,
+          bold: true,
+          color: '0f172a',
+        }),
+      ],
+      spacing: { before: 100, after: 120 },
+    }),
+
+    // Scope Subtitle
+    new Paragraph({
+      alignment: AlignmentType.CENTER,
+      children: [
+        new TextRun({
+          text: options.scopeTitle,
+          font: FONT,
+          size: 22,
+          color: '475569',
+        }),
+      ],
+      spacing: { before: 0, after: 600 },
+      border: {
+        bottom: { style: BorderStyle.SINGLE, size: 8, color: 'cbd5e1', space: 15 },
+      },
+    }),
+
+    // Spacer before metadata box
+    new Paragraph({ children: [], spacing: { before: 600, after: 0 } }),
+
+    // Metadata items
+    new Paragraph({
+      children: [
+        new TextRun({ text: 'STUDENT TRAINEE: ', font: FONT, size: 20, bold: true, color: '334155' }),
+        new TextRun({ text: options.studentName || 'Student Trainee', font: FONT, size: 20, color: '0f172a' }),
+      ],
+      spacing: { before: 0, after: 100 },
+    }),
+    new Paragraph({
+      children: [
+        new TextRun({ text: 'HOST ORGANISATION: ', font: FONT, size: 20, bold: true, color: '334155' }),
+        new TextRun({ text: settings.organisation || 'Industrial Placement', font: FONT, size: 20, color: '0f172a' }),
+      ],
+      spacing: { before: 0, after: 100 },
+    }),
+    new Paragraph({
+      children: [
+        new TextRun({ text: 'DEPARTMENT / UNIT: ', font: FONT, size: 20, bold: true, color: '334155' }),
+        new TextRun({ text: settings.department || 'Training Unit', font: FONT, size: 20, color: '0f172a' }),
+      ],
+      spacing: { before: 0, after: 100 },
+    }),
+    ...(settings.supervisorName?.trim()
+      ? [
+          new Paragraph({
+            children: [
+              new TextRun({ text: 'INDUSTRY SUPERVISOR: ', font: FONT, size: 20, bold: true, color: '334155' }),
+              new TextRun({
+                text: `${settings.supervisorName.trim()}${settings.supervisorTitle ? ` (${settings.supervisorTitle.trim()})` : ''}`,
+                font: FONT,
+                size: 20,
+                color: '0f172a',
+              }),
+            ],
+            spacing: { before: 0, after: 100 },
+          }),
+        ]
+      : []),
+    new Paragraph({
+      children: [
+        new TextRun({ text: 'TOTAL LOG ENTRIES: ', font: FONT, size: 20, bold: true, color: '334155' }),
+        new TextRun({ text: `${options.totalEntries} daily entries recorded`, font: FONT, size: 20, color: '0f172a', bold: true }),
+      ],
+      spacing: { before: 0, after: 100 },
+    }),
+    ...(options.dateRangeText
+      ? [
+          new Paragraph({
+            children: [
+              new TextRun({ text: 'RECORDS COVERED: ', font: FONT, size: 20, bold: true, color: '334155' }),
+              new TextRun({ text: options.dateRangeText, font: FONT, size: 20, color: '0f172a' }),
+            ],
+            spacing: { before: 0, after: 100 },
+          }),
+        ]
+      : []),
+
+    // Statement of Authenticity
+    new Paragraph({ children: [], spacing: { before: 1800, after: 0 } }),
+    new Paragraph({
+      alignment: AlignmentType.CENTER,
+      children: [
+        new TextRun({
+          text: 'Official industrial training daily documentation submitted for university academic evaluation.',
+          font: FONT,
+          size: 18,
+          italics: true,
+          color: '64748b',
+        }),
+      ],
+      spacing: { before: 0, after: 40 },
+    }),
+    new Paragraph({
+      alignment: AlignmentType.CENTER,
+      children: [
+        new TextRun({
+          text: `Compiled via MyInternLog on ${new Date().toLocaleDateString('en-MY', { day: 'numeric', month: 'long', year: 'numeric' })}`,
+          font: FONT,
+          size: 16,
+          color: '94a3b8',
+        }),
+      ],
+      spacing: { before: 0, after: 0 },
+    }),
+  ];
+
+  return {
+    properties: {
+      page: {
+        size: {
+          width: A4_WIDTH_TWIPS,
+          height: A4_HEIGHT_TWIPS,
+          orientation: PageOrientation.PORTRAIT,
+        },
+        margin: {
+          top: MARGIN_TWIPS,
+          bottom: MARGIN_TWIPS,
+          left: MARGIN_TWIPS,
+          right: MARGIN_TWIPS,
+        },
+      },
+    },
+    children,
+  };
+}
+
+// ─── Main Single Export Function ────────────────────────────────────────────
+
+export interface ExportResult {
+  success: boolean;
+  warning?: string;
+  filename: string;
+  estimatedPages: number;
+}
+
+export async function exportToWord(
+  entry: LogbookEntry,
+  settings: UserSettings,
+): Promise<ExportResult> {
+  const dateLabel = formatDate(entry.date);
+  const { children, fit } = await buildEntryParagraphs(entry, settings, true);
+
+  // Assemble Word Document
   const doc = new Document({
     creator: 'MyInternLog',
     title: entry.title || `Internship Logbook - ${entry.date}`,
@@ -350,7 +525,6 @@ export async function exportToWord(
     ],
   });
 
-  // 5. Generate and trigger download
   const blob = await Packer.toBlob(doc);
   const safeTitle = entry.title
     .replace(/[^a-zA-Z0-9\s]/g, '')
@@ -366,5 +540,197 @@ export async function exportToWord(
     warning: fit.warning,
     filename,
     estimatedPages: fit.estimatedPages,
+  };
+}
+
+// ─── Multi-Entry Batch Compilation Service ──────────────────────────────────
+
+export interface CompileOptions {
+  scope: 'all' | 'month' | 'week' | 'range';
+  targetMonth?: string;     // 'YYYY-MM'
+  targetWeek?: number;      // e.g. 1, 2
+  dateFrom?: string;        // 'YYYY-MM-DD'
+  dateTo?: string;          // 'YYYY-MM-DD'
+  statusFilter?: 'completed_only' | 'all';
+  includeCoverPage?: boolean;
+  includePhotos?: boolean;
+  sortOrder?: 'asc' | 'desc';
+  studentName?: string;
+}
+
+export interface CompileResult {
+  success: boolean;
+  filename: string;
+  totalEntries: number;
+  totalEstimatedPages: number;
+  warning?: string;
+}
+
+export async function compileEntriesToWord(
+  allEntries: LogbookEntry[],
+  settings: UserSettings,
+  options: CompileOptions,
+): Promise<CompileResult> {
+  // 1. Filter entries according to scope and status
+  const filtered = allEntries.filter((entry) => {
+    // Status filter
+    if (options.statusFilter === 'completed_only' && entry.status !== 'completed') {
+      return false;
+    }
+
+    // Scope filter
+    if (options.scope === 'month' && options.targetMonth) {
+      if (!entry.date.startsWith(options.targetMonth)) return false;
+    } else if (options.scope === 'week' && options.targetWeek !== undefined) {
+      const week = getInternshipWeek(entry.date, settings.internshipStart);
+      if (week !== options.targetWeek) return false;
+    } else if (options.scope === 'range') {
+      if (options.dateFrom && entry.date < options.dateFrom) return false;
+      if (options.dateTo && entry.date > options.dateTo) return false;
+    }
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    throw new Error('No logbook entries match your selected compilation criteria.');
+  }
+
+  // 2. Sort order (default asc: oldest to newest for chronological dossier)
+  const isAsc = options.sortOrder !== 'desc';
+  filtered.sort((a, b) => (isAsc ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date)));
+
+  // 3. Build scope title and filename
+  let scopeTitle = 'Comprehensive Internship Logbook (All Records)';
+  let filenameSuffix = 'All_Entries';
+  let dateRangeText = '';
+
+  if (options.scope === 'month' && options.targetMonth) {
+    const [y, m] = options.targetMonth.split('-');
+    const monthName = new Date(+y, +m - 1).toLocaleDateString('en-MY', { month: 'long', year: 'numeric' });
+    scopeTitle = `Monthly Logbook Submission: ${monthName}`;
+    filenameSuffix = `Month_${options.targetMonth}`;
+    dateRangeText = `${monthName} (Calendar Month)`;
+  } else if (options.scope === 'week' && options.targetWeek !== undefined) {
+    scopeTitle = `Weekly Logbook Submission: Week ${options.targetWeek}`;
+    filenameSuffix = `Week_${options.targetWeek}`;
+    dateRangeText = `Internship Week ${options.targetWeek}`;
+  } else if (options.scope === 'range' && (options.dateFrom || options.dateTo)) {
+    scopeTitle = `Custom Period Dossier: ${options.dateFrom || 'Start'} to ${options.dateTo || 'Present'}`;
+    filenameSuffix = `Range_${options.dateFrom || 'start'}_to_${options.dateTo || 'end'}`;
+    dateRangeText = `${formatDate(options.dateFrom || '')} to ${formatDate(options.dateTo || '')}`;
+  } else {
+    if (filtered.length > 0) {
+      const firstDate = filtered[0].date;
+      const lastDate = filtered[filtered.length - 1].date;
+      dateRangeText = `${formatDate(firstDate)} to ${formatDate(lastDate)}`;
+    }
+  }
+
+  // 4. Construct sections
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const sections: any[] = [];
+
+  // Optional Cover Page Section
+  if (options.includeCoverPage !== false) {
+    const coverSection = buildCoverPageSection(settings, {
+      scopeTitle,
+      totalEntries: filtered.length,
+      studentName: options.studentName,
+      dateRangeText,
+    });
+    sections.push(coverSection);
+  }
+
+  // Each entry as its OWN section (1 page per entry)
+  let totalEstimatedPages = options.includeCoverPage !== false ? 1 : 0;
+  let hasWarnings = false;
+
+  for (const entry of filtered) {
+    const { children, fit } = await buildEntryParagraphs(entry, settings, options.includePhotos !== false);
+    totalEstimatedPages += Math.ceil(fit.estimatedPages);
+    if (!fit.fitsOnOnePage) hasWarnings = true;
+
+    sections.push({
+      properties: {
+        page: {
+          size: {
+            width: A4_WIDTH_TWIPS,
+            height: A4_HEIGHT_TWIPS,
+            orientation: PageOrientation.PORTRAIT,
+          },
+          margin: {
+            top: MARGIN_TWIPS,
+            bottom: MARGIN_TWIPS,
+            left: MARGIN_TWIPS,
+            right: MARGIN_TWIPS,
+          },
+        },
+      },
+      footers: {
+        default: new Footer({
+          children: [
+            new Paragraph({
+              alignment: AlignmentType.RIGHT,
+              children: [
+                new TextRun({
+                  text: `${settings.organisation} · `,
+                  font: FONT,
+                  size: 16,
+                  color: '64748b',
+                }),
+                new TextRun({
+                  text: 'Page ',
+                  font: FONT,
+                  size: 16,
+                  color: '64748b',
+                }),
+                new TextRun({
+                  children: [PageNumber.CURRENT],
+                  font: FONT,
+                  size: 16,
+                  color: '0f172a',
+                  bold: true,
+                }),
+                new TextRun({
+                  text: ' of ',
+                  font: FONT,
+                  size: 16,
+                  color: '64748b',
+                }),
+                new TextRun({
+                  children: [PageNumber.TOTAL_PAGES],
+                  font: FONT,
+                  size: 16,
+                  color: '0f172a',
+                  bold: true,
+                }),
+              ],
+            }),
+          ],
+        }),
+      },
+      children,
+    });
+  }
+
+  // 5. Assemble and download
+  const doc = new Document({
+    creator: 'MyInternLog',
+    title: scopeTitle,
+    description: `Compiled Industrial Training Logbook (${filtered.length} entries)`,
+    sections,
+  });
+
+  const blob = await Packer.toBlob(doc);
+  const filename = `Internship_Dossier_${filenameSuffix}.docx`;
+
+  downloadBlob(blob, filename);
+
+  return {
+    success: true,
+    filename,
+    totalEntries: filtered.length,
+    totalEstimatedPages,
+    warning: hasWarnings ? 'Some entries contained extensive text and may span across more than 1 page.' : undefined,
   };
 }

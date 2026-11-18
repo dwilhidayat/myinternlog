@@ -1,5 +1,5 @@
-import { useState, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useMemo, useEffect } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import {
   Search,
@@ -19,7 +19,9 @@ import {
   Calendar,
   CheckCircle2,
   Clock,
+  FileStack,
 } from 'lucide-react';
+import { useAuth } from '../contexts/AuthContext';
 import { useLogbook } from '../contexts/LogbookContext';
 import {
   Card,
@@ -31,13 +33,16 @@ import {
   ConfirmDialog,
   SegmentedControl,
 } from '../components/ui';
+import { CompileModal } from '../components/CompileModal';
 import { exportToWord } from '../services/wordExportService';
 import { formatDate, getInternshipWeek, exportEntriesToCSV, exportEntriesToJSON } from '../utils/helpers';
 import type { LogbookEntry } from '../types';
 
 export function LogbookPage() {
   const { entries, settings, loadingEntries, removeEntry, copyEntry } = useLogbook();
+  const { user } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
   const [search, setSearch] = useState('');
   const [filterMonth, setFilterMonth] = useState('');
@@ -50,6 +55,13 @@ export function LogbookPage() {
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [deleteTarget, setDeleteTarget] = useState<LogbookEntry | null>(null);
   const [exportingId, setExportingId] = useState<string | null>(null);
+  const [compileModalOpen, setCompileModalOpen] = useState(false);
+
+  useEffect(() => {
+    if (searchParams.get('compile') === 'true') {
+      setCompileModalOpen(true);
+    }
+  }, [searchParams]);
 
   // Filtered & searched entries
   const filtered = useMemo(() => {
@@ -167,6 +179,17 @@ export function LogbookPage() {
       subtitle={`Showing ${filtered.length} of ${entries.length} recorded entries`}
       action={
         <div className="flex items-center gap-2">
+          {/* Batch Word Compile CTA */}
+          <Button
+            variant="outline"
+            size="sm"
+            icon={<FileStack className="h-4 w-4 text-slate-700" />}
+            onClick={() => setCompileModalOpen(true)}
+            className="btn-tactile-white font-medium"
+          >
+            Compile Dossier (.docx)
+          </Button>
+
           {/* Backup dropdown */}
           <div className="relative">
             <Button
@@ -174,24 +197,36 @@ export function LogbookPage() {
               size="sm"
               icon={<Download className="h-4 w-4 text-slate-500" />}
               onClick={() => setShowBackupMenu((v) => !v)}
+              className="btn-tactile-white"
             >
-              Export All
+              Export
             </Button>
             {showBackupMenu && (
-              <div className="absolute right-0 mt-1.5 w-48 bg-white rounded-2xl shadow-xl border border-slate-200/80 py-1.5 z-50 animate-in fade-in duration-100">
+              <div className="absolute right-0 mt-1.5 w-56 bg-white rounded-xl shadow-xl border border-slate-200/90 py-1.5 z-50 animate-in fade-in duration-100">
+                <button
+                  onClick={() => {
+                    setShowBackupMenu(false);
+                    setCompileModalOpen(true);
+                  }}
+                  className="w-full text-left px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 transition-colors cursor-pointer"
+                >
+                  <FileStack className="h-4 w-4 text-slate-900" />
+                  <span>Compile Word Report (.docx)</span>
+                </button>
+                <div className="my-1 border-t border-slate-100" />
                 <button
                   onClick={handleBackupCSV}
-                  className="w-full text-left px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 transition-colors"
+                  className="w-full text-left px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 transition-colors cursor-pointer"
                 >
                   <FileSpreadsheet className="h-4 w-4 text-emerald-600" />
-                  <span>Download as CSV</span>
+                  <span>Download all as CSV</span>
                 </button>
                 <button
                   onClick={handleBackupJSON}
-                  className="w-full text-left px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 transition-colors"
+                  className="w-full text-left px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 transition-colors cursor-pointer"
                 >
-                  <FileCode className="h-4 w-4 text-blue-600" />
-                  <span>Download as JSON</span>
+                  <FileCode className="h-4 w-4 text-slate-700" />
+                  <span>Download all as JSON</span>
                 </button>
               </div>
             )}
@@ -592,6 +627,16 @@ export function LogbookPage() {
         dangerous
         onConfirm={handleDelete}
         onCancel={() => setDeleteTarget(null)}
+      />
+
+      {/* Multi-Page Word Compilation Modal */}
+      <CompileModal
+        open={compileModalOpen}
+        onClose={() => setCompileModalOpen(false)}
+        entries={entries}
+        settings={settings}
+        userEmail={user?.email || undefined}
+        defaultTargetMonth={filterMonth || undefined}
       />
     </PageWrapper>
   );

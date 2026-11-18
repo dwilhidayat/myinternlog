@@ -10,6 +10,7 @@ import {
   Flame,
   Clock,
   Layers,
+  FileStack,
 } from 'lucide-react';
 import { useLogbook } from '../contexts/LogbookContext';
 import {
@@ -151,21 +152,33 @@ export function DashboardPage() {
           <div className="flex flex-col sm:flex-row md:flex-col gap-2 flex-shrink-0">
             <Button
               size="md"
-              className="bg-slate-900 text-white hover:bg-slate-800 font-medium shadow-xs"
+              className="bg-slate-900 text-white hover:bg-slate-800 font-medium btn-tactile"
               icon={<PlusCircle className="h-4 w-4" />}
               onClick={() => navigate('/entries/new')}
             >
               Record Today's Log
             </Button>
-            <Button
-              variant="outline"
-              size="md"
-              className="font-medium"
-              icon={<BookOpen className="h-4 w-4 text-slate-500" />}
-              onClick={() => navigate('/logbook')}
-            >
-              Browse All Entries
-            </Button>
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                size="md"
+                className="font-medium flex-1 btn-tactile-white"
+                icon={<BookOpen className="h-4 w-4 text-slate-500" />}
+                onClick={() => navigate('/logbook')}
+              >
+                All Entries
+              </Button>
+              <Button
+                variant="outline"
+                size="md"
+                className="font-medium flex-1 btn-tactile-white"
+                icon={<FileStack className="h-4 w-4 text-slate-600" />}
+                onClick={() => navigate('/logbook?compile=true')}
+                title="Compile multi-page Word report"
+              >
+                Compile .docx
+              </Button>
+            </div>
           </div>
         </div>
       </div>

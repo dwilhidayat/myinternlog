@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { exportToWord, analyzeOnePageFit } from '../services/wordExportService';
+import { exportToWord, analyzeOnePageFit, compileEntriesToWord } from '../services/wordExportService';
 import type { LogbookEntry } from '../types';
 import { DEFAULT_SETTINGS } from '../types';
 
@@ -131,5 +131,67 @@ describe('One-Page Word Export Service', () => {
     ].filter((s) => s.trim().length > 0);
 
     expect(populatedSections.length).toBe(1);
+  });
+
+  describe('Multi-Page Batch Compilation Service', () => {
+    it('compiles all entries into a single Word document with 1 page per entry plus cover page', async () => {
+      const entry1 = createMockEntry({ id: 'e1', date: '2026-10-20', title: 'Day 1 Tasks' });
+      const entry2 = createMockEntry({ id: 'e2', date: '2026-10-21', title: 'Day 2 Tasks' });
+      const entry3 = createMockEntry({ id: 'e3', date: '2026-10-22', title: 'Day 3 Tasks' });
+
+      const result = await compileEntriesToWord([entry1, entry2, entry3], DEFAULT_SETTINGS, {
+        scope: 'all',
+        includeCoverPage: true,
+      });
+
+      expect(result.success).toBe(true);
+      expect(result.totalEntries).toBe(3);
+      expect(result.totalEstimatedPages).toBe(4); // 1 cover + 3 entries
+      expect(result.filename).toContain('Internship_Dossier_All_Entries.docx');
+    });
+
+    it('compiles only entries matching a specified calendar month', async () => {
+      const octEntry1 = createMockEntry({ id: 'e1', date: '2026-10-20', title: 'October Task 1' });
+      const octEntry2 = createMockEntry({ id: 'e2', date: '2026-10-25', title: 'October Task 2' });
+      const novEntry = createMockEntry({ id: 'e3', date: '2026-11-03', title: 'November Task' });
+
+      const result = await compileEntriesToWord([octEntry1, octEntry2, novEntry], DEFAULT_SETTINGS, {
+        scope: 'month',
+        targetMonth: '2026-10',
+        includeCoverPage: true,
+      });
+
+      expect(result.success).toBe(true);
+      expect(result.totalEntries).toBe(2);
+      expect(result.filename).toContain('Month_2026-10');
+    });
+
+    it('compiles only entries matching a specified internship week', async () => {
+      // DEFAULT_SETTINGS.internshipStart is 2026-09-21 (Week 1 is 2026-09-21 to 2026-09-27)
+      const week1Entry = createMockEntry({ id: 'e1', date: '2026-09-22', title: 'Week 1 Day 2' });
+      const week2Entry = createMockEntry({ id: 'e2', date: '2026-09-29', title: 'Week 2 Day 2' });
+
+      const result = await compileEntriesToWord([week1Entry, week2Entry], DEFAULT_SETTINGS, {
+        scope: 'week',
+        targetWeek: 1,
+        includeCoverPage: false,
+      });
+
+      expect(result.success).toBe(true);
+      expect(result.totalEntries).toBe(1);
+      expect(result.totalEstimatedPages).toBe(1); // 0 cover + 1 entry
+      expect(result.filename).toContain('Week_1');
+    });
+
+    it('throws a helpful error when no entries match the selected compilation criteria', async () => {
+      const entry = createMockEntry({ date: '2026-10-22' });
+
+      await expect(
+        compileEntriesToWord([entry], DEFAULT_SETTINGS, {
+          scope: 'month',
+          targetMonth: '2026-12', // No entries in December
+        }),
+      ).rejects.toThrow('No logbook entries match your selected compilation criteria.');
+    });
   });
 });
