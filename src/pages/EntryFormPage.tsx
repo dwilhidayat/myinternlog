@@ -27,6 +27,7 @@ import {
   Card,
   AlertBox,
   Spinner,
+  Skeleton,
   PageWrapper,
   Badge,
 } from '../components/ui';
@@ -502,8 +503,20 @@ export function EntryFormPage() {
 
   if (loadingEntry) {
     return (
-      <PageWrapper maxWidth="5xl">
-        <div className="flex justify-center py-20"><Spinner size="lg" /></div>
+      <PageWrapper maxWidth="5xl" title="Loading Logbook Entry...">
+        <div className="space-y-6">
+          <Card className="p-6 space-y-4">
+            <Skeleton className="h-5 w-40 rounded-md" />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <Skeleton className="h-10 w-full rounded-xl" />
+              <Skeleton className="h-10 w-full rounded-xl" />
+            </div>
+          </Card>
+          <Card className="p-6 space-y-3">
+            <Skeleton className="h-5 w-48 rounded-md" />
+            <Skeleton className="h-24 w-full rounded-xl" />
+          </Card>
+        </div>
       </PageWrapper>
     );
   }

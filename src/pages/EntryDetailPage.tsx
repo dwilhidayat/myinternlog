@@ -25,6 +25,7 @@ import {
   Badge,
   SectionHeading,
   Spinner,
+  Skeleton,
   PageWrapper,
   AlertBox,
   ConfirmDialog,
@@ -83,7 +84,21 @@ export function EntryDetailPage() {
   if (loading) {
     return (
       <PageWrapper maxWidth="5xl">
-        <div className="flex justify-center py-20"><Spinner size="lg" /></div>
+        <div className="space-y-6">
+          <div className="flex items-center justify-between">
+            <Skeleton className="h-8 w-36 rounded-xl" />
+            <Skeleton className="h-6 w-24 rounded-full" />
+          </div>
+          <Card className="p-6 space-y-3">
+            <Skeleton className="h-4 w-32 rounded-md" />
+            <Skeleton className="h-8 w-2/3 rounded-xl" />
+            <Skeleton className="h-4 w-1/2 rounded-md" />
+          </Card>
+          <Card className="p-5 space-y-3">
+            <Skeleton className="h-4 w-28 rounded-md" />
+            <Skeleton className="h-20 w-full rounded-xl" />
+          </Card>
+        </div>
       </PageWrapper>
     );
   }
