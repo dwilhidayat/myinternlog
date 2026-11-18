@@ -29,6 +29,7 @@ import {
   Skeleton,
   EmptyState,
   ConfirmDialog,
+  SegmentedControl,
 } from '../components/ui';
 import { exportToWord } from '../services/wordExportService';
 import { formatDate, getInternshipWeek, exportEntriesToCSV, exportEntriesToJSON } from '../utils/helpers';
@@ -212,18 +213,18 @@ export function LogbookPage() {
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           {/* Search Input */}
           <div className="relative flex-1 max-w-lg">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
             <input
               type="text"
               placeholder="Search entries by title, notes, keywords or category…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-10 pr-9 py-2 rounded-xl border border-slate-200/90 bg-white text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 shadow-2xs transition-all"
+              className="w-full pl-9 pr-8 py-2 rounded-lg border border-slate-200 bg-white text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 shadow-2xs transition-all"
             />
             {search && (
               <button
                 onClick={() => setSearch('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -233,30 +234,15 @@ export function LogbookPage() {
           {/* View Mode & Filter Toggle */}
           <div className="flex items-center gap-2 self-end sm:self-auto">
             {/* View Mode Toggle */}
-            <div className="flex items-center p-1 bg-slate-100 rounded-xl border border-slate-200/60">
-              <button
-                onClick={() => setViewMode('grid')}
-                className={`p-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition-all ${
-                  viewMode === 'grid'
-                    ? 'bg-white text-blue-700 shadow-2xs'
-                    : 'text-slate-500 hover:text-slate-800'
-                }`}
-                title="Grid View"
-              >
-                <LayoutGrid className="h-4 w-4" />
-              </button>
-              <button
-                onClick={() => setViewMode('list')}
-                className={`p-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition-all ${
-                  viewMode === 'list'
-                    ? 'bg-white text-blue-700 shadow-2xs'
-                    : 'text-slate-500 hover:text-slate-800'
-                }`}
-                title="List View"
-              >
-                <List className="h-4 w-4" />
-              </button>
-            </div>
+            <SegmentedControl<'grid' | 'list'>
+              size="sm"
+              value={viewMode}
+              onChange={(val) => setViewMode(val)}
+              options={[
+                { value: 'grid', label: '', icon: <LayoutGrid className="h-3.5 w-3.5" /> },
+                { value: 'list', label: '', icon: <List className="h-3.5 w-3.5" /> },
+              ]}
+            />
 
             {/* Filter Toggle Button */}
             <Button
@@ -268,7 +254,7 @@ export function LogbookPage() {
             >
               <span>Filters</span>
               {hasActiveFilters && (
-                <span className="ml-1 w-2 h-2 rounded-full bg-white ring-2 ring-blue-600" />
+                <span className="ml-1 w-2 h-2 rounded-full bg-white ring-2 ring-slate-900" />
               )}
             </Button>
           </div>
@@ -276,62 +262,31 @@ export function LogbookPage() {
 
         {/* Quick Filter Status Tabs */}
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-b border-slate-200/70 pb-3">
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setFilterStatus('')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 flex items-center gap-1.5 cursor-pointer ${
-                filterStatus === ''
-                  ? 'bg-slate-900 text-white shadow-2xs'
-                  : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50'
-              }`}
-            >
-              <span>All Logs</span>
-              <span className={`px-1.5 py-0.2 rounded text-[11px] font-semibold ${
-                filterStatus === '' ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600'
-              }`}>
-                {entries.length}
-              </span>
-            </button>
-
-            <button
-              onClick={() => setFilterStatus('completed')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 flex items-center gap-1.5 cursor-pointer ${
-                filterStatus === 'completed'
-                  ? 'bg-slate-900 text-white shadow-2xs'
-                  : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50'
-              }`}
-            >
-              <CheckCircle2 className="h-3.5 w-3.5" />
-              <span>Completed</span>
-              <span className={`px-1.5 py-0.2 rounded text-[11px] font-semibold ${
-                filterStatus === 'completed' ? 'bg-slate-800 text-white' : 'bg-emerald-50 text-emerald-800'
-              }`}>
-                {completedCount}
-              </span>
-            </button>
-
-            <button
-              onClick={() => setFilterStatus('draft')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 flex items-center gap-1.5 cursor-pointer ${
-                filterStatus === 'draft'
-                  ? 'bg-slate-900 text-white shadow-2xs'
-                  : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50'
-              }`}
-            >
-              <Clock className="h-3.5 w-3.5" />
-              <span>Drafts</span>
-              <span className={`px-1.5 py-0.2 rounded text-[11px] font-semibold ${
-                filterStatus === 'draft' ? 'bg-slate-800 text-white' : 'bg-amber-50 text-amber-900'
-              }`}>
-                {draftCount}
-              </span>
-            </button>
-          </div>
+          <SegmentedControl<'' | 'completed' | 'draft'>
+            size="md"
+            value={filterStatus}
+            onChange={(val) => setFilterStatus(val)}
+            options={[
+              { value: '', label: 'All Logs', count: entries.length },
+              {
+                value: 'completed',
+                label: 'Completed',
+                count: completedCount,
+                icon: <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />,
+              },
+              {
+                value: 'draft',
+                label: 'Drafts',
+                count: draftCount,
+                icon: <Clock className="h-3.5 w-3.5 text-amber-500" />,
+              },
+            ]}
+          />
 
           {hasActiveFilters && (
             <button
               onClick={clearFilters}
-              className="text-xs font-semibold text-rose-600 hover:text-rose-700 hover:underline flex items-center gap-1"
+              className="text-xs font-medium text-slate-500 hover:text-rose-600 hover:underline flex items-center gap-1 cursor-pointer"
             >
               <X className="h-3.5 w-3.5" />
               <span>Reset all filters</span>
@@ -466,12 +421,12 @@ export function LogbookPage() {
                   {/* Top Bar with Date & Status Badge */}
                   <div className="flex items-center justify-between gap-2 mb-2">
                     <div className="flex items-center gap-1.5">
-                      <span className="text-xs font-semibold text-slate-500 flex items-center gap-1">
+                      <span className="text-xs font-mono font-medium text-slate-500 flex items-center gap-1">
                         <Calendar className="h-3.5 w-3.5 text-slate-400" />
                         {formatDate(entry.date)}
                       </span>
                       {week && (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">
+                        <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">
                           W{week}
                         </span>
                       )}
@@ -483,13 +438,13 @@ export function LogbookPage() {
                   </div>
 
                   {/* Title */}
-                  <h3 className="text-base font-bold text-slate-900 group-hover:text-blue-600 transition-colors line-clamp-1 mb-1.5">
+                  <h3 className="text-sm font-semibold text-slate-900 group-hover:text-slate-700 transition-colors line-clamp-1 mb-1.5">
                     {entry.title || '(Untitled Draft)'}
                   </h3>
 
                   {/* Category Pill */}
                   {entry.category && (
-                    <span className="inline-block text-[11px] font-medium text-blue-700 bg-blue-50 border border-blue-100 px-2 py-0.5 rounded-md mb-2">
+                    <span className="inline-block text-[10px] font-medium text-slate-700 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-md mb-2">
                       {entry.category}
                     </span>
                   )}
@@ -508,21 +463,21 @@ export function LogbookPage() {
                   <div className="flex items-center gap-1">
                     <button
                       onClick={() => navigate(`/entries/${entry.id}`)}
-                      className="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition-colors"
+                      className="p-1.5 rounded-md text-slate-400 hover:text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer"
                       title="View full report"
                     >
                       <Eye className="h-4 w-4" />
                     </button>
                     <button
                       onClick={() => navigate(`/entries/${entry.id}/edit`)}
-                      className="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition-colors"
+                      className="p-1.5 rounded-md text-slate-400 hover:text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer"
                       title="Edit entry"
                     >
                       <Edit className="h-4 w-4" />
                     </button>
                     <button
                       onClick={() => handleDuplicate(entry.id)}
-                      className="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition-colors"
+                      className="p-1.5 rounded-md text-slate-400 hover:text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer"
                       title="Duplicate entry"
                     >
                       <Copy className="h-4 w-4" />
@@ -533,7 +488,7 @@ export function LogbookPage() {
                     <button
                       onClick={() => handleExportWord(entry)}
                       disabled={exportingId === entry.id}
-                      className="text-xs px-2.5 py-1 rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 hover:text-slate-900 font-semibold flex items-center gap-1 transition-colors shadow-2xs disabled:opacity-50"
+                      className="text-xs px-2.5 py-1 rounded-md bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-slate-900 font-medium flex items-center gap-1 transition-all btn-tactile-white disabled:opacity-50 cursor-pointer"
                       title="Export as Microsoft Word (.docx)"
                     >
                       <Download className="h-3 w-3 text-slate-500" />
@@ -541,7 +496,7 @@ export function LogbookPage() {
                     </button>
                     <button
                       onClick={() => setDeleteTarget(entry)}
-                      className="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                      className="p-1.5 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
                       title="Delete entry"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -567,9 +522,9 @@ export function LogbookPage() {
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="text-xs font-semibold text-slate-500">{entry.date}</span>
+                    <span className="text-xs font-mono font-medium text-slate-500">{entry.date}</span>
                     {week && (
-                      <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-slate-100 text-slate-600">
+                      <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-slate-100 text-slate-700">
                         W{week}
                       </span>
                     )}
@@ -577,31 +532,31 @@ export function LogbookPage() {
                       {isDone ? 'Done' : 'Draft'}
                     </Badge>
                     {entry.category && (
-                      <span className="text-[10px] font-medium text-blue-700 bg-blue-50 px-1.5 py-0.2 rounded truncate max-w-[120px]">
+                      <span className="text-[10px] font-medium text-slate-700 bg-slate-100 border border-slate-200 px-1.5 py-0.2 rounded truncate max-w-[120px]">
                         {entry.category}
                       </span>
                     )}
                   </div>
 
-                  <h3 className="text-sm font-bold text-slate-900 group-hover:text-blue-600 transition-colors truncate">
+                  <h3 className="text-sm font-semibold text-slate-900 group-hover:text-slate-700 transition-colors truncate">
                     {entry.title || '(Untitled Draft)'}
                   </h3>
                 </div>
 
                 <div
-                  className="flex items-center gap-2 flex-shrink-0 self-end sm:self-auto"
+                  className="flex items-center gap-1.5 flex-shrink-0 self-end sm:self-auto"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <button
                     onClick={() => navigate(`/entries/${entry.id}`)}
-                    className="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition-colors"
+                    className="p-1.5 rounded-md text-slate-400 hover:text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer"
                     title="View"
                   >
                     <Eye className="h-4 w-4" />
                   </button>
                   <button
                     onClick={() => navigate(`/entries/${entry.id}/edit`)}
-                    className="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition-colors"
+                    className="p-1.5 rounded-md text-slate-400 hover:text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer"
                     title="Edit"
                   >
                     <Edit className="h-4 w-4" />
@@ -609,14 +564,14 @@ export function LogbookPage() {
                   <button
                     onClick={() => handleExportWord(entry)}
                     disabled={exportingId === entry.id}
-                    className="text-xs px-2.5 py-1 rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 hover:text-slate-900 font-semibold flex items-center gap-1 transition-colors shadow-2xs"
+                    className="text-xs px-2.5 py-1 rounded-md bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-slate-900 font-medium flex items-center gap-1 transition-all btn-tactile-white cursor-pointer"
                   >
                     <Download className="h-3 w-3 text-slate-500" />
                     <span>Word</span>
                   </button>
                   <button
                     onClick={() => setDeleteTarget(entry)}
-                    className="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                    className="p-1.5 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
                     title="Delete"
                   >
                     <Trash2 className="h-4 w-4" />

@@ -215,7 +215,7 @@ export function SettingsPage() {
         <Card className="p-6">
           <SectionHeading>
             <span className="flex items-center gap-2">
-              <Building2 className="h-4 w-4 text-blue-600" />
+              <Building2 className="h-4 w-4 text-slate-900" />
               Organisation & Department
             </span>
           </SectionHeading>
@@ -241,7 +241,7 @@ export function SettingsPage() {
         <Card className="p-6">
           <SectionHeading>
             <span className="flex items-center gap-2">
-              <GraduationCap className="h-4 w-4 text-blue-600" />
+              <GraduationCap className="h-4 w-4 text-slate-900" />
               University Details
             </span>
           </SectionHeading>
@@ -259,7 +259,7 @@ export function SettingsPage() {
         <Card className="p-6">
           <SectionHeading>
             <span className="flex items-center gap-2">
-              <Calendar className="h-4 w-4 text-blue-600" />
+              <Calendar className="h-4 w-4 text-slate-900" />
               Internship Schedule & Duration
             </span>
           </SectionHeading>
@@ -287,7 +287,7 @@ export function SettingsPage() {
         <Card className="p-6">
           <SectionHeading>
             <span className="flex items-center gap-2">
-              <User className="h-4 w-4 text-blue-600" />
+              <User className="h-4 w-4 text-slate-900" />
               Supervisor Information (Optional)
             </span>
           </SectionHeading>
@@ -311,7 +311,7 @@ export function SettingsPage() {
         <Button
           type="submit"
           loading={saving}
-          className="w-full py-3 text-base font-bold bg-blue-600 hover:bg-blue-700 shadow-sm shadow-blue-500/25"
+          className="w-full py-2.5 text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white btn-tactile"
           size="lg"
         >
           {saving ? 'Saving Configuration…' : 'Save All Settings'}
@@ -321,7 +321,7 @@ export function SettingsPage() {
       {/* Data Backup & Export Section */}
       <div className="mt-10 pt-6 border-t border-slate-200/80">
         <h3 className="text-base font-bold text-slate-900 flex items-center gap-2 mb-1">
-          <Database className="h-4.5 w-4.5 text-blue-600" />
+          <Database className="h-4.5 w-4.5 text-slate-900" />
           Backup & Data Preservation
         </h3>
         <p className="text-xs text-slate-500 mb-4">
@@ -332,7 +332,7 @@ export function SettingsPage() {
           <Button
             type="button"
             variant="outline"
-            className="w-full justify-start text-xs font-semibold py-3"
+            className="w-full justify-start text-xs font-semibold py-3 btn-tactile-white"
             icon={<FileSpreadsheet className="h-4 w-4 text-emerald-600" />}
             onClick={handleBackupCSV}
           >
@@ -341,8 +341,8 @@ export function SettingsPage() {
           <Button
             type="button"
             variant="outline"
-            className="w-full justify-start text-xs font-semibold py-3"
-            icon={<FileCode className="h-4 w-4 text-blue-600" />}
+            className="w-full justify-start text-xs font-semibold py-3 btn-tactile-white"
+            icon={<FileCode className="h-4 w-4 text-slate-700" />}
             onClick={handleBackupJSON}
           >
             Export Full Structured JSON Backup ({entries.length} records)

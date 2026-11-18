@@ -105,7 +105,7 @@ export function LoginPage() {
             </Link>
             <p className="text-xs text-slate-500">
               Don't have an account yet?{' '}
-              <Link to="/register" className="text-blue-600 hover:underline font-semibold">
+              <Link to="/register" className="text-slate-900 hover:underline font-semibold">
                 Create one now
               </Link>
             </p>
@@ -210,7 +210,7 @@ export function RegisterPage() {
 
           <p className="mt-5 pt-4 border-t border-slate-100 text-center text-xs text-slate-500">
             Already have an account?{' '}
-            <Link to="/login" className="text-blue-600 hover:underline font-semibold">
+            <Link to="/login" className="text-slate-900 hover:underline font-semibold">
               Sign in
             </Link>
           </p>
@@ -276,7 +276,7 @@ export function ResetPasswordPage() {
               <Button
                 type="submit"
                 loading={loading}
-                className="w-full h-10 font-semibold text-sm bg-slate-900 hover:bg-slate-800 active:bg-slate-950 text-white shadow-xs"
+                className="w-full h-10 font-semibold text-sm bg-slate-900 hover:bg-slate-800 active:bg-slate-950 text-white btn-tactile"
                 size="md"
               >
                 Send Reset Email
@@ -285,12 +285,12 @@ export function ResetPasswordPage() {
           )}
 
           <div className="mt-5 pt-4 border-t border-slate-100 text-center space-y-2">
-            <Link to="/login" className="text-xs font-semibold text-blue-600 hover:underline block">
+            <Link to="/login" className="text-xs font-semibold text-slate-900 hover:underline block">
               Back to Sign In
             </Link>
             <p className="text-xs text-slate-500">
               Don't have an account yet?{' '}
-              <Link to="/register" className="text-blue-600 hover:underline font-semibold">
+              <Link to="/register" className="text-slate-900 hover:underline font-semibold">
                 Create one
               </Link>
             </p>

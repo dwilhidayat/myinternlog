@@ -23,25 +23,25 @@ export function Button({
   ...props
 }: ButtonProps) {
   const base =
-    'inline-flex items-center justify-center gap-2 font-medium rounded-xl transition-all duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-600 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 shadow-xs select-none cursor-pointer';
+    'inline-flex items-center justify-center gap-2 font-medium rounded-lg transition-all duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-1 active:scale-[0.985] disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 select-none cursor-pointer';
   const sizes = {
-    sm: 'h-8 px-3 text-xs font-semibold',
-    md: 'h-10 px-4 text-sm font-semibold',
-    lg: 'h-11 px-5 text-base font-semibold',
+    sm: 'h-8 px-2.5 text-xs font-medium',
+    md: 'h-9 px-3.5 text-xs font-semibold',
+    lg: 'h-10 px-4 text-sm font-semibold',
   };
   const variants = {
     primary:
-      'bg-blue-600 text-white hover:bg-blue-700 active:bg-blue-800 shadow-xs focus-visible:ring-blue-600',
+      'bg-slate-900 text-white hover:bg-slate-800 active:bg-slate-950 btn-tactile focus-visible:ring-slate-900',
     gradient:
-      'bg-blue-600 text-white hover:bg-blue-700 active:bg-blue-800 shadow-xs focus-visible:ring-blue-600',
+      'bg-slate-900 text-white hover:bg-slate-800 active:bg-slate-950 btn-tactile focus-visible:ring-slate-900',
     secondary:
       'bg-slate-100 text-slate-800 hover:bg-slate-200 active:bg-slate-300 border border-slate-200/80 focus-visible:ring-slate-400',
     danger:
-      'bg-rose-600 text-white hover:bg-rose-700 active:bg-rose-800 shadow-xs focus-visible:ring-rose-600',
+      'bg-rose-600 text-white hover:bg-rose-700 active:bg-rose-800 btn-tactile focus-visible:ring-rose-600',
     ghost:
-      'text-slate-700 hover:bg-slate-100 active:bg-slate-200 shadow-none border-transparent focus-visible:ring-slate-400',
+      'text-slate-600 hover:bg-slate-100 hover:text-slate-900 active:bg-slate-200 shadow-none border-transparent focus-visible:ring-slate-400',
     outline:
-      'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-slate-900 hover:border-slate-300 active:bg-slate-100 shadow-2xs focus-visible:ring-slate-400',
+      'border border-slate-200/90 bg-white text-slate-700 hover:bg-slate-50 hover:text-slate-900 hover:border-slate-300 active:bg-slate-100 btn-tactile-white focus-visible:ring-slate-400',
   };
 
   return (
@@ -237,12 +237,76 @@ export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
 export function Card({ children, className = '', hoverEffect = false, ...props }: CardProps) {
   return (
     <div
-      className={`bg-white rounded-xl border border-slate-200/70 shadow-[0_1px_2px_0_rgba(0,0,0,0.02)] ${
-        hoverEffect ? 'hover:border-slate-300 hover:shadow-xs transition-all duration-150' : ''
+      className={`bg-white rounded-xl border border-slate-200/80 shadow-[0_1px_3px_0_rgba(15,23,42,0.03),0_1px_2px_-1px_rgba(15,23,42,0.02)] ${
+        hoverEffect ? 'hover:border-slate-300 hover:shadow-[0_4px_12px_rgba(15,23,42,0.04)] transition-all duration-150' : ''
       } ${className}`}
       {...props}
     >
       {children}
+    </div>
+  );
+}
+
+// ─── Segmented Control ────────────────────────────────────────────────────────
+
+export interface SegmentedOption<T extends string> {
+  value: T;
+  label: React.ReactNode;
+  count?: number;
+  icon?: React.ReactNode;
+}
+
+export function SegmentedControl<T extends string>({
+  options,
+  value,
+  onChange,
+  size = 'md',
+  className = '',
+}: {
+  options: SegmentedOption<T>[];
+  value: T;
+  onChange: (v: T) => void;
+  size?: 'sm' | 'md';
+  className?: string;
+}) {
+  const sizes = {
+    sm: 'p-0.5 text-xs',
+    md: 'p-1 text-xs',
+  };
+  const itemSizes = {
+    sm: 'px-2.5 py-1',
+    md: 'px-3 py-1.5',
+  };
+
+  return (
+    <div className={`inline-flex items-center bg-slate-100 rounded-lg border border-slate-200/70 ${sizes[size]} ${className}`}>
+      {options.map((opt) => {
+        const active = opt.value === value;
+        return (
+          <button
+            key={opt.value}
+            type="button"
+            onClick={() => onChange(opt.value)}
+            className={`flex items-center gap-1.5 rounded-md font-medium transition-all duration-150 cursor-pointer select-none ${itemSizes[size]} ${
+              active
+                ? 'bg-white text-slate-900 font-semibold shadow-2xs'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-white/40'
+            }`}
+          >
+            {opt.icon}
+            <span>{opt.label}</span>
+            {opt.count !== undefined && (
+              <span
+                className={`text-[10px] tabular-nums font-mono px-1.5 py-0.2 rounded-full ${
+                  active ? 'bg-slate-100 text-slate-700 font-semibold' : 'bg-slate-200/70 text-slate-500'
+                }`}
+              >
+                {opt.count}
+              </span>
+            )}
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -260,16 +324,16 @@ export function Badge({
 }) {
   const styles: Record<BadgeVariant, { container: string; dot: string }> = {
     draft: {
-      container: 'bg-amber-50/80 text-amber-800 border-amber-200',
+      container: 'bg-amber-50 text-amber-800 border-amber-200/80',
       dot: 'bg-amber-500',
     },
     completed: {
-      container: 'bg-emerald-50/80 text-emerald-800 border-emerald-200',
+      container: 'bg-emerald-50 text-emerald-800 border-emerald-200/80',
       dot: 'bg-emerald-600',
     },
     blue: {
-      container: 'bg-blue-50/80 text-blue-800 border-blue-200',
-      dot: 'bg-blue-600',
+      container: 'bg-slate-100 text-slate-800 border-slate-200',
+      dot: 'bg-slate-700',
     },
     indigo: {
       container: 'bg-slate-100 text-slate-800 border-slate-200',
@@ -443,14 +507,14 @@ export function StatCard({
   className?: string;
 }) {
   return (
-    <Card className={`p-4 sm:p-5 flex items-start justify-between gap-3 ${className}`}>
+    <Card className={`p-4 sm:p-4.5 flex items-start justify-between gap-3 ${className}`}>
       <div className="min-w-0">
-        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{title}</p>
-        <p className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1 tabular-nums tracking-tight">{value}</p>
-        {subtitle && <p className="text-xs text-slate-500 mt-1 truncate">{subtitle}</p>}
+        <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 font-mono">{title}</p>
+        <p className="text-2xl font-bold text-slate-900 mt-0.5 tabular-nums font-mono tracking-tight">{value}</p>
+        {subtitle && <p className="text-xs text-slate-500 mt-0.5 truncate">{subtitle}</p>}
       </div>
       {icon && (
-        <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-slate-700 shrink-0">
+        <div className="p-2 rounded-lg bg-slate-50 border border-slate-200/80 text-slate-600 shrink-0">
           {icon}
         </div>
       )}

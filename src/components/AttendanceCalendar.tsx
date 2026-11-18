@@ -24,7 +24,7 @@ import {
   isSameMonth,
   isWeekend,
 } from 'date-fns';
-import { Card, Button } from './ui';
+import { Card, Button, SegmentedControl } from './ui';
 import type { LogbookEntry } from '../types';
 import { getInternshipWeek, todayISO } from '../utils/helpers';
 
@@ -147,17 +147,17 @@ export function AttendanceCalendar({
         {/* View Toggle & Navigation Toolbar */}
         <div className="flex flex-wrap items-center gap-2">
           {/* Navigation controls */}
-          <div className="flex items-center bg-slate-50 rounded-xl p-1 border border-slate-200/80">
+          <div className="flex items-center bg-slate-100 rounded-lg p-0.5 border border-slate-200/70">
             <button
               type="button"
               onClick={handlePrev}
-              className="p-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-white transition shadow-2xs cursor-pointer"
+              className="p-1 rounded-md text-slate-600 hover:text-slate-900 hover:bg-white transition cursor-pointer"
               title={viewMode === 'month' ? 'Previous Month' : 'Previous Week'}
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
 
-            <span className="px-2.5 text-xs font-bold text-slate-800 whitespace-nowrap min-w-[120px] text-center">
+            <span className="px-2.5 text-xs font-semibold text-slate-900 whitespace-nowrap min-w-[120px] text-center font-mono">
               {viewMode === 'month'
                 ? format(currentDate, 'MMMM yyyy')
                 : `Week ${currentWeekNumber || ''} · ${format(weekStart, 'd MMM')}`}
@@ -166,7 +166,7 @@ export function AttendanceCalendar({
             <button
               type="button"
               onClick={handleNext}
-              className="p-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-white transition shadow-2xs cursor-pointer"
+              className="p-1 rounded-md text-slate-600 hover:text-slate-900 hover:bg-white transition cursor-pointer"
               title={viewMode === 'month' ? 'Next Month' : 'Next Week'}
             >
               <ChevronRight className="h-4 w-4" />
@@ -178,38 +178,21 @@ export function AttendanceCalendar({
             variant="outline"
             size="sm"
             onClick={handleToday}
-            className="text-xs font-semibold px-2.5 py-1.5"
+            className="text-xs font-semibold px-2.5 py-1 h-8"
           >
             Today
           </Button>
 
           {/* Mode Switcher: Month vs Week */}
-          <div className="inline-flex items-center rounded-xl bg-slate-100 p-1 border border-slate-200/70">
-            <button
-              type="button"
-              onClick={() => setViewMode('month')}
-              className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                viewMode === 'month'
-                  ? 'bg-white text-blue-600 shadow-2xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <CalendarDays className="h-3.5 w-3.5" />
-              <span>Month</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode('week')}
-              className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                viewMode === 'week'
-                  ? 'bg-white text-blue-600 shadow-2xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <CalendarRange className="h-3.5 w-3.5" />
-              <span>Week</span>
-            </button>
-          </div>
+          <SegmentedControl<'month' | 'week'>
+            size="sm"
+            value={viewMode}
+            onChange={(val) => setViewMode(val)}
+            options={[
+              { value: 'month', label: 'Month', icon: <CalendarDays className="h-3.5 w-3.5" /> },
+              { value: 'week', label: 'Week', icon: <CalendarRange className="h-3.5 w-3.5" /> },
+            ]}
+          />
         </div>
       </div>
 
@@ -260,7 +243,7 @@ export function AttendanceCalendar({
       {viewMode === 'month' && (
         <div className="border border-slate-200/80 rounded-xl overflow-hidden bg-white shadow-2xs">
           {/* Day of week header row */}
-          <div className="grid grid-cols-7 bg-slate-50/80 border-b border-slate-200 text-center py-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+          <div className="grid grid-cols-7 bg-slate-50/90 border-b border-slate-200 text-center py-2 text-[10px] font-semibold uppercase tracking-wider text-slate-500 font-mono">
             {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, idx) => (
               <div key={day} className={idx >= 5 ? 'text-slate-400 font-medium' : ''}>
                 {day}
@@ -310,13 +293,13 @@ export function AttendanceCalendar({
                   {/* Date number and badges */}
                   <div className="flex items-center justify-between mb-1">
                     <span
-                      className={`text-xs font-semibold rounded px-1 py-0.5 ${
+                      className={`text-xs font-mono rounded px-1.5 py-0.5 tabular-nums ${
                         isTodayDay
                           ? 'bg-slate-900 text-white font-bold'
                           : isMissingWorkday
-                          ? 'text-amber-800 font-bold'
+                          ? 'text-amber-800 font-bold bg-amber-50'
                           : inCurrentMonth
-                          ? 'text-slate-700'
+                          ? 'text-slate-700 font-medium'
                           : 'text-slate-300'
                       }`}
                     >
@@ -326,15 +309,15 @@ export function AttendanceCalendar({
                     {/* Status Dot / Indicator */}
                     {entry && (
                       <span
-                        className={`w-2 h-2 rounded-full ${
-                          isCompleted ? 'bg-emerald-500' : 'bg-amber-500'
+                        className={`w-1.5 h-1.5 rounded-full ${
+                          isCompleted ? 'bg-emerald-600' : 'bg-amber-500'
                         }`}
                         title={isCompleted ? 'Completed Entry' : 'Draft Entry'}
                       />
                     )}
                     {isMissingWorkday && (
                       <span
-                        className="w-2 h-2 rounded-full bg-rose-500 animate-pulse"
+                        className="w-1.5 h-1.5 rounded-full bg-amber-500"
                         title="Unlogged Workday"
                       />
                     )}
@@ -404,9 +387,9 @@ export function AttendanceCalendar({
               >
                 <div className="flex items-center justify-between mb-2">
                   <span
-                    className={`text-xs font-bold ${
+                    className={`text-xs font-mono font-semibold ${
                       day.isToday
-                        ? 'text-blue-700'
+                        ? 'text-slate-900 font-bold'
                         : day.isMissing
                         ? 'text-amber-800'
                         : 'text-slate-600'
@@ -414,7 +397,7 @@ export function AttendanceCalendar({
                   >
                     {day.dayName}
                   </span>
-                  <span className="text-[11px] font-medium text-slate-400">
+                  <span className="text-[11px] font-mono tabular-nums text-slate-400">
                     {day.formattedShort}
                   </span>
                 </div>
@@ -428,12 +411,12 @@ export function AttendanceCalendar({
                     >
                       <div className="flex items-center gap-1.5 mb-1">
                         {isCompleted ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
                             <Check className="h-3 w-3 text-emerald-600 stroke-[3]" />
                             Done
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-800 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">
                             <Clock className="h-3 w-3 text-amber-600" />
                             Draft
                           </span>
@@ -451,10 +434,10 @@ export function AttendanceCalendar({
                     <button
                       type="button"
                       onClick={() => onSelectDate(day.iso)}
-                      className={`w-full text-xs font-semibold rounded-xl py-1.5 px-2 flex items-center justify-center gap-1 transition-colors cursor-pointer ${
+                      className={`w-full text-xs font-medium rounded-lg py-1.5 px-2 flex items-center justify-center gap-1 transition-all cursor-pointer ${
                         day.isMissing
-                          ? 'bg-amber-100 text-amber-900 hover:bg-blue-600 hover:text-white border border-amber-300'
-                          : 'text-blue-700 hover:text-blue-800 hover:bg-blue-50 border border-blue-200/80'
+                          ? 'bg-slate-900 text-white hover:bg-slate-800 btn-tactile'
+                          : 'bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200/80'
                       }`}
                     >
                       <PlusCircle className="h-3.5 w-3.5" />

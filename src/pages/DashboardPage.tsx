@@ -7,6 +7,9 @@ import {
   ArrowRight,
   FileCheck,
   BarChart3,
+  Flame,
+  Clock,
+  Layers,
 } from 'lucide-react';
 import { useLogbook } from '../contexts/LogbookContext';
 import {
@@ -16,6 +19,7 @@ import {
   PageWrapper,
   Skeleton,
   EmptyState,
+  StatCard,
 } from '../components/ui';
 import { formatDate, getInternshipWeek, todayISO } from '../utils/helpers';
 import { differenceInCalendarDays, parseISO } from 'date-fns';
@@ -166,6 +170,34 @@ export function DashboardPage() {
         </div>
       </div>
 
+      {/* ─── Consolidated Placement Metrics Strip ───────────────────────────── */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+        <StatCard
+          title="Total Logs"
+          value={totalEntries}
+          subtitle={`${entries.filter((e) => e.status === 'completed').length} completed · ${entries.filter((e) => e.status === 'draft').length} drafts`}
+          icon={<Layers className="h-4 w-4" />}
+        />
+        <StatCard
+          title="Placement Timeline"
+          value={settings.internshipStart && settings.internshipEnd ? `${timelinePercent}%` : 'Active'}
+          subtitle={settings.internshipEnd ? `${remainingDays} days remaining` : 'Configured in settings'}
+          icon={<Clock className="h-4 w-4" />}
+        />
+        <StatCard
+          title="Logging Streak"
+          value={`${streak} ${streak === 1 ? 'day' : 'days'}`}
+          subtitle={streak > 0 ? 'Consecutive logs active' : 'Log today to start streak'}
+          icon={<Flame className="h-4 w-4" />}
+        />
+        <StatCard
+          title="Training Week"
+          value={currentWeek ? `Week ${currentWeek}` : 'Week 1'}
+          subtitle={settings.organisation || 'Industrial Training'}
+          icon={<Building2 className="h-4 w-4" />}
+        />
+      </div>
+
       {/* ─── Attendance & Log Status Calendar (Month & Week Views) ─────────── */}
       <AttendanceCalendar
         entries={entries}
@@ -183,7 +215,7 @@ export function DashboardPage() {
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-base font-bold text-slate-900 tracking-tight flex items-center gap-2">
-                <FileCheck className="h-4.5 w-4.5 text-blue-600" />
+                <FileCheck className="h-4.5 w-4.5 text-slate-900" />
                 Recent Daily Entries
               </h2>
               <p className="text-xs text-slate-500">Latest recorded internship tasks and reflection</p>
@@ -193,7 +225,7 @@ export function DashboardPage() {
                 variant="ghost"
                 size="sm"
                 onClick={() => navigate('/logbook')}
-                className="text-blue-600 font-semibold flex items-center gap-1 hover:text-blue-700"
+                className="text-slate-900 font-semibold flex items-center gap-1 hover:text-slate-700"
               >
                 <span>View all</span>
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -245,22 +277,22 @@ export function DashboardPage() {
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2 mb-1">
-                          <span className="text-xs font-semibold text-slate-500">
+                          <span className="text-xs font-mono font-medium text-slate-500">
                             {formatDate(entry.date)}
                           </span>
                           {week && (
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">
+                            <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">
                               Week {week}
                             </span>
                           )}
                           {entry.category && (
-                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-blue-50 text-blue-800 border border-blue-200 truncate max-w-[140px]">
+                            <span className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-800 border border-slate-200 truncate max-w-[140px]">
                               {entry.category}
                             </span>
                           )}
                         </div>
 
-                        <h3 className="text-sm font-bold text-slate-900 group-hover:text-blue-600 transition-colors truncate">
+                        <h3 className="text-sm font-semibold text-slate-900 group-hover:text-slate-700 transition-colors truncate">
                           {entry.title || '(Untitled Draft)'}
                         </h3>
 
@@ -273,7 +305,7 @@ export function DashboardPage() {
                         <Badge variant={isDone ? 'completed' : 'draft'}>
                           {isDone ? 'Completed' : 'Draft'}
                         </Badge>
-                        <span className="text-[11px] font-semibold text-slate-400 group-hover:text-blue-600 flex items-center gap-0.5 transition-colors">
+                        <span className="text-[11px] font-medium text-slate-400 group-hover:text-slate-900 flex items-center gap-0.5 transition-colors">
                           <span>Open</span>
                           <ArrowRight className="h-3 w-3" />
                         </span>
@@ -342,10 +374,10 @@ export function DashboardPage() {
             <Card className="p-5">
               <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
                 <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                  <BarChart3 className="h-4 w-4 text-blue-600" />
+                  <BarChart3 className="h-4 w-4 text-slate-900" />
                   Category Breakdown
                 </h3>
-                <span className="text-[11px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">
+                <span className="text-[11px] font-mono font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">
                   {sortedCategories.length}
                 </span>
               </div>
@@ -356,12 +388,12 @@ export function DashboardPage() {
                   return (
                     <div key={cat} className="space-y-1">
                       <div className="flex justify-between items-center text-xs">
-                        <span className="font-semibold text-slate-700 truncate max-w-[170px]">{cat}</span>
-                        <span className="font-bold text-slate-900">{count} ({percent}%)</span>
+                        <span className="font-medium text-slate-700 truncate max-w-[170px]">{cat}</span>
+                        <span className="font-mono tabular-nums text-slate-900 font-medium">{count} ({percent}%)</span>
                       </div>
                       <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-blue-600 rounded-full"
+                          className="h-full bg-slate-900 rounded-full"
                           style={{ width: `${percent}%` }}
                         />
                       </div>
@@ -390,12 +422,12 @@ export function DashboardPage() {
                   return (
                     <div key={month} className="space-y-1">
                       <div className="flex justify-between items-center text-xs">
-                        <span className="font-semibold text-slate-800">{label}</span>
-                        <span className="font-bold text-slate-900">{count} {count === 1 ? 'entry' : 'entries'}</span>
+                        <span className="font-medium text-slate-800">{label}</span>
+                        <span className="font-mono tabular-nums text-slate-900 font-medium">{count} {count === 1 ? 'entry' : 'entries'}</span>
                       </div>
                       <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-blue-600 rounded-full"
+                          className="h-full bg-slate-900 rounded-full"
                           style={{ width: `${barPercent}%` }}
                         />
                       </div>
