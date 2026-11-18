@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate, useParams, Link, useSearchParams } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import {
@@ -17,6 +17,7 @@ import {
   ArrowLeft,
   FileText,
   AlertCircle,
+  RotateCcw,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useLogbook } from '../contexts/LogbookContext';
@@ -60,6 +61,31 @@ function emptyEntry(userId: string): Omit<LogbookEntry, 'id' | 'createdAt' | 'up
     genReflection: '',
     images: [],
   };
+}
+
+function hasDraftContent(f: Omit<LogbookEntry, 'id' | 'createdAt' | 'updatedAt'>): boolean {
+  return Boolean(
+    f.title?.trim() ||
+    f.category?.trim() ||
+    f.rawActivities?.trim() ||
+    f.rawIssues?.trim() ||
+    f.rawSolutions?.trim() ||
+    f.rawKnowledge?.trim() ||
+    f.rawOutcomes?.trim() ||
+    f.rawReflection?.trim() ||
+    f.genActivities?.trim() ||
+    f.genIssues?.trim() ||
+    f.genSolutions?.trim() ||
+    f.genKnowledge?.trim() ||
+    f.genOutcomes?.trim() ||
+    f.genReflection?.trim()
+  );
+}
+
+interface DraftCachePayload {
+  form: Omit<LogbookEntry, 'id' | 'createdAt' | 'updatedAt'>;
+  savedAt: number;
+  cloudId?: string | null;
 }
 
 // ─── Image Preview Grid ───────────────────────────────────────────────────────
@@ -190,10 +216,29 @@ export function EntryFormPage() {
   const { getEntry, addEntry, editEntry, settings } = useLogbook();
   const navigate = useNavigate();
 
+  const draftKey = `myinternlog_draft_${isEditing && id ? id : 'new'}_${user?.uid || 'guest'}`;
+
   const [form, setForm] = useState<Omit<LogbookEntry, 'id' | 'createdAt' | 'updatedAt'>>(() => {
     const base = emptyEntry(user?.uid ?? '');
     if (dateFromQuery) {
       base.date = dateFromQuery;
+    }
+    if (!isEditing) {
+      try {
+        const raw = localStorage.getItem(`myinternlog_draft_new_${user?.uid || 'guest'}`);
+        if (raw) {
+          const parsed: DraftCachePayload = JSON.parse(raw);
+          if (parsed?.form && hasDraftContent(parsed.form)) {
+            return {
+              ...base,
+              ...parsed.form,
+              date: dateFromQuery || parsed.form.date || base.date,
+            };
+          }
+        }
+      } catch {
+        /* ignore parse error */
+      }
     }
     return base;
   });
@@ -209,35 +254,200 @@ export function EntryFormPage() {
   const [unsaved, setUnsaved] = useState(false);
   const [aiError, setAiError] = useState('');
 
+  // Autosave and Elaboration state
+  const [draftRestored, setDraftRestored] = useState<{ time: string } | null>(null);
+  const [lastAutosaved, setLastAutosaved] = useState<Date | null>(null);
+  const [elaborationLength, setElaborationLength] = useState<'detailed' | 'concise'>('detailed');
+
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const titleInputRef = useRef<HTMLInputElement>(null);
   const entryIdRef = useRef<string | null>(id || null);
 
-  // Load existing entry for editing
+  const formRef = useRef(form);
+  formRef.current = form;
+  const unsavedRef = useRef(unsaved);
+  unsavedRef.current = unsaved;
+
+  // Check and restore draft on mount for new entry
+  useEffect(() => {
+    if (!isEditing) {
+      try {
+        const raw = localStorage.getItem(`myinternlog_draft_new_${user?.uid || 'guest'}`);
+        if (raw) {
+          const parsed: DraftCachePayload = JSON.parse(raw);
+          if (parsed?.form && hasDraftContent(parsed.form)) {
+            if (parsed.cloudId) {
+              entryIdRef.current = parsed.cloudId;
+            }
+            if (parsed.savedAt) {
+              const d = new Date(parsed.savedAt);
+              setDraftRestored({
+                time: d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+              });
+              setLastAutosaved(d);
+            }
+            setUnsaved(true);
+          }
+        }
+      } catch {
+        /* ignore */
+      }
+    }
+  }, [isEditing, user?.uid]);
+
+  // Load existing entry for editing, checking if there is a newer local uncommitted draft
   useEffect(() => {
     if (!isEditing || !id) return;
     (async () => {
       const entry = await getEntry(id);
       if (entry) {
         const { id: _id, createdAt: _c, updatedAt: _u, ...rest } = entry;
+        const editDraftKey = `myinternlog_draft_${id}_${user?.uid || 'guest'}`;
+        try {
+          const raw = localStorage.getItem(editDraftKey);
+          if (raw) {
+            const parsed: DraftCachePayload = JSON.parse(raw);
+            if (
+              parsed?.form &&
+              hasDraftContent(parsed.form) &&
+              parsed.savedAt &&
+              new Date(parsed.savedAt).getTime() > new Date(entry.updatedAt).getTime()
+            ) {
+              setForm(parsed.form);
+              const d = new Date(parsed.savedAt);
+              setDraftRestored({
+                time: d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+              });
+              setLastAutosaved(d);
+              setUnsaved(true);
+              setLoadingEntry(false);
+              return;
+            }
+          }
+        } catch {
+          /* ignore */
+        }
         setForm(rest);
       }
       setLoadingEntry(false);
     })();
-  }, [id, isEditing, getEntry]);
+  }, [id, isEditing, getEntry, user?.uid]);
 
-  // Warn on unsaved changes
+  // Synchronous draft persistence function
+  const saveLocalDraft = useCallback(
+    (currentForm: typeof form) => {
+      if (!hasDraftContent(currentForm)) {
+        try {
+          localStorage.removeItem(draftKey);
+        } catch {
+          /* ignore */
+        }
+        return;
+      }
+      try {
+        const payload: DraftCachePayload = {
+          form: currentForm,
+          savedAt: Date.now(),
+          cloudId: entryIdRef.current,
+        };
+        localStorage.setItem(draftKey, JSON.stringify(payload));
+        setLastAutosaved(new Date());
+      } catch {
+        /* ignore storage quota errors */
+      }
+    },
+    [draftKey],
+  );
+
+  // Debounced auto-save as user types
   useEffect(() => {
-    const handler = (e: BeforeUnloadEvent) => {
-      if (unsaved) {
+    if (!unsaved) return;
+    const timer = setTimeout(() => {
+      saveLocalDraft(form);
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [form, unsaved, saveLocalDraft]);
+
+  // Lifecycle & tab persistence handlers (visibilitychange, beforeunload, component unmount)
+  useEffect(() => {
+    const flushDraft = () => {
+      if (unsavedRef.current) {
+        saveLocalDraft(formRef.current);
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden' && unsavedRef.current) {
+        flushDraft();
+      }
+    };
+
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (unsavedRef.current) {
+        flushDraft();
         e.preventDefault();
         e.returnValue = '';
       }
     };
-    window.addEventListener('beforeunload', handler);
-    return () => window.removeEventListener('beforeunload', handler);
-  }, [unsaved]);
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('pagehide', flushDraft);
+
+    return () => {
+      // Flushes when navigating away via React Router (e.g. clicking Settings or Dashboard)
+      flushDraft();
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('pagehide', flushDraft);
+    };
+  }, [saveLocalDraft]);
+
+  // Background Cloud Draft Autosave (every 20s if dirty and has content)
+  useEffect(() => {
+    if (!unsaved || !user) return;
+
+    const syncCloudDraft = async () => {
+      const current = formRef.current;
+      if (!current.date) return;
+      if (!current.title.trim() && !current.rawActivities.trim()) return;
+
+      try {
+        const payload = { ...current, status: 'draft' as const };
+        if (isEditing && id) {
+          await editEntry(id, payload);
+        } else if (entryIdRef.current) {
+          await editEntry(entryIdRef.current, payload);
+        } else {
+          const newId = await addEntry(payload);
+          entryIdRef.current = newId;
+          saveLocalDraft(current);
+        }
+      } catch {
+        // Non-blocking: LocalStorage has already secured the draft
+      }
+    };
+
+    const interval = setInterval(syncCloudDraft, 20000);
+    return () => clearInterval(interval);
+  }, [unsaved, user, isEditing, id, editEntry, addEntry, saveLocalDraft]);
+
+  const handleDiscardDraft = () => {
+    if (window.confirm('Are you sure you want to discard this unsaved draft and clear the form?')) {
+      try {
+        localStorage.removeItem(draftKey);
+      } catch {
+        /* ignore */
+      }
+      setForm(emptyEntry(user?.uid ?? ''));
+      setUnsaved(false);
+      setDraftRestored(null);
+      setLastAutosaved(null);
+      entryIdRef.current = isEditing ? id || null : null;
+      toast.success('Draft discarded.');
+    }
+  };
 
   const setField = <K extends keyof typeof form>(key: K, value: typeof form[K]) => {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -331,6 +541,7 @@ export function EntryFormPage() {
     date: form.date,
     organisation: settings.organisation,
     department: settings.department,
+    elaborationLength,
   });
 
   const handleGenerateAll = async () => {
@@ -483,17 +694,38 @@ export function EntryFormPage() {
 
       if (isEditing && id) {
         await editEntry(id, payload);
+        try {
+          localStorage.removeItem(draftKey);
+        } catch {
+          /* ignore */
+        }
+        setUnsaved(false);
         toast.success(status === 'completed' ? 'Entry saved as completed.' : 'Draft saved.');
         navigate(`/entries/${id}`);
+      } else if (entryIdRef.current) {
+        await editEntry(entryIdRef.current, payload);
+        try {
+          localStorage.removeItem(draftKey);
+        } catch {
+          /* ignore */
+        }
+        setUnsaved(false);
+        toast.success(status === 'completed' ? 'Entry saved as completed.' : 'Draft saved.');
+        navigate(`/entries/${entryIdRef.current}`);
       } else {
         const newId = await addEntry(payload);
         entryIdRef.current = newId;
+        try {
+          localStorage.removeItem(draftKey);
+        } catch {
+          /* ignore */
+        }
+        setUnsaved(false);
         toast.success(status === 'completed' ? 'Entry saved as completed.' : 'Draft saved.');
         navigate(`/entries/${newId}`);
       }
 
       setLocalImagePreviews([]);
-      setUnsaved(false);
     } catch (err: unknown) {
       toast.error((err as Error).message || 'Save failed.');
     } finally {
@@ -542,16 +774,45 @@ export function EntryFormPage() {
       }
     >
       <div className="space-y-6">
+        {/* Restored Draft Alert Banner */}
+        {draftRestored && (
+          <div className="rounded-xl border border-blue-200/90 bg-blue-50/90 px-4 py-3 text-xs text-blue-900 flex items-center justify-between gap-3 shadow-2xs">
+            <div className="flex items-center gap-2">
+              <CheckCircle2 className="h-4 w-4 text-blue-600 shrink-0" />
+              <span>
+                <strong>Unsaved Draft Restored:</strong> Your previous inputs from {draftRestored.time} were automatically kept.
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={handleDiscardDraft}
+              className="font-bold text-rose-600 hover:text-rose-800 underline shrink-0 cursor-pointer text-xs"
+            >
+              Discard Draft
+            </button>
+          </div>
+        )}
+
         {/* Top Details Card */}
         <Card className="p-5 space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+          <div className="flex flex-wrap items-center justify-between pb-3 border-b border-slate-100 gap-2">
             <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
               <FileText className="h-4 w-4 text-slate-900" />
               General Entry Information
             </h3>
-            <Badge variant={form.status === 'completed' ? 'completed' : 'draft'}>
-              {form.status === 'completed' ? 'Completed Status' : 'Draft In-Progress'}
-            </Badge>
+            <div className="flex flex-wrap items-center gap-2">
+              {lastAutosaved && (
+                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-50 border border-emerald-200/70 text-[11px] text-emerald-800 font-medium shadow-2xs">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <span>
+                    Auto-saved draft {lastAutosaved.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  </span>
+                </div>
+              )}
+              <Badge variant={form.status === 'completed' ? 'completed' : 'draft'}>
+                {form.status === 'completed' ? 'Completed Status' : 'Draft In-Progress'}
+              </Badge>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -709,28 +970,57 @@ export function EntryFormPage() {
 
         {/* Daily Activity Sections (Raw + AI) */}
         <Card className="p-5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 mb-4">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-100 mb-4">
             <div>
               <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
                 <FileText className="h-4 w-4 text-slate-900" />
                 Daily Activity Details
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
-                Type notes or bullet points. Use <strong>Generate with AI</strong> to transform them into formal internship records.
+                Type notes or bullet points. Generates in-depth, multi-sentence academic descriptions.
               </p>
             </div>
 
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              icon={<Wand2 className="h-3.5 w-3.5 text-slate-700" />}
-              onClick={handleGenerateAll}
-              loading={generatingAll}
-              disabled={!aiReady}
-            >
-              {generatingAll ? 'Generating...' : 'Formalize with AI'}
-            </Button>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200/80 text-xs">
+                <button
+                  type="button"
+                  onClick={() => setElaborationLength('detailed')}
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-all cursor-pointer ${
+                    elaborationLength === 'detailed'
+                      ? 'bg-white text-slate-900 shadow-2xs font-semibold'
+                      : 'text-slate-500 hover:text-slate-900'
+                  }`}
+                  title="Generates detailed, longer, comprehensive sentences (recommended)"
+                >
+                  Detailed & Long
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setElaborationLength('concise')}
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-all cursor-pointer ${
+                    elaborationLength === 'concise'
+                      ? 'bg-white text-slate-900 shadow-2xs font-semibold'
+                      : 'text-slate-500 hover:text-slate-900'
+                  }`}
+                  title="Generates concise 1-2 sentence summaries"
+                >
+                  Concise
+                </button>
+              </div>
+
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                icon={<Wand2 className="h-3.5 w-3.5 text-slate-700" />}
+                onClick={handleGenerateAll}
+                loading={generatingAll}
+                disabled={!aiReady}
+              >
+                {generatingAll ? 'Generating...' : 'Formalize with AI'}
+              </Button>
+            </div>
           </div>
 
           <div className="space-y-4">
@@ -882,10 +1172,20 @@ export function EntryFormPage() {
           </div>
 
           {unsaved && (
-            <p className="text-xs text-amber-700 font-medium text-center flex items-center justify-center gap-1.5 pt-1">
-              <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />
-              <span>You have unsaved changes in this entry.</span>
-            </p>
+            <div className="flex flex-wrap items-center justify-between text-xs pt-1 px-1 gap-2 border-t border-slate-100 mt-2">
+              <span className="flex items-center gap-1.5 text-emerald-700 font-medium">
+                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                <span>Inputs auto-saved as draft in browser — your progress stays safe if you leave or switch tabs.</span>
+              </span>
+              <button
+                type="button"
+                onClick={handleDiscardDraft}
+                className="text-rose-600 hover:text-rose-800 text-[11px] font-medium underline cursor-pointer flex items-center gap-1"
+              >
+                <RotateCcw className="h-3 w-3" />
+                <span>Discard Draft</span>
+              </button>
+            </div>
           )}
         </div>
       </div>
