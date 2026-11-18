@@ -97,11 +97,11 @@ export function DashboardPage() {
   return (
     <PageWrapper maxWidth="6xl">
       {/* ─── Institutional Overview Header ───────────────────────────────────── */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 mb-6 shadow-xs">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="max-w-xl space-y-2">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-500">
-              <span className="text-slate-800">{settings.organisation || 'Industrial Training'}</span>
+      <div className="bg-white rounded-xl border border-slate-200/70 p-5 sm:p-6 mb-5 shadow-[0_1px_2px_0_rgba(0,0,0,0.02)]">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
+          <div className="max-w-xl space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-500">
+              <span className="text-slate-800 font-semibold">{settings.organisation || 'Industrial Training'}</span>
               {settings.department && (
                 <>
                   <span className="text-slate-300">•</span>
@@ -111,31 +111,31 @@ export function DashboardPage() {
               {currentWeek && (
                 <>
                   <span className="text-slate-300">•</span>
-                  <span className="text-blue-700 font-bold bg-blue-50 px-2 py-0.5 rounded-md border border-blue-200/60">
+                  <span className="text-slate-700 font-semibold bg-slate-100 px-2 py-0.5 rounded text-[11px]">
                     Week {currentWeek}
                   </span>
                 </>
               )}
             </div>
 
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+            <h1 className="text-xl font-bold tracking-tight text-slate-900">
               Internship Logbook Overview
             </h1>
 
-            <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
-              Record daily industrial training tasks, maintain weekly attendance records, and review supervisor feedback.
+            <p className="text-xs text-slate-500 leading-relaxed">
+              Record daily industrial training tasks, track weekly attendance, and prepare formal university reports.
             </p>
 
             {/* Timeline Progress Bar */}
             {settings.internshipStart && settings.internshipEnd && (
               <div className="pt-2 max-w-md">
-                <div className="flex justify-between items-center text-xs text-slate-600 mb-1.5 font-medium">
+                <div className="flex justify-between items-center text-xs text-slate-600 mb-1 font-medium">
                   <span>Placement Duration ({timelinePercent}% completed)</span>
-                  <span className="font-semibold text-slate-900">{remainingDays} days remaining</span>
+                  <span className="font-semibold text-slate-900 tabular-nums">{remainingDays} days remaining</span>
                 </div>
-                <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden border border-slate-200/80">
+                <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden border border-slate-200/60">
                   <div
-                    className="h-full bg-blue-600 rounded-full transition-all duration-500"
+                    className="h-full bg-slate-900 rounded-full transition-all duration-500"
                     style={{ width: `${timelinePercent}%` }}
                   />
                 </div>
@@ -144,10 +144,10 @@ export function DashboardPage() {
           </div>
 
           {/* Action CTAs */}
-          <div className="flex flex-col sm:flex-row md:flex-col gap-2.5 flex-shrink-0">
+          <div className="flex flex-col sm:flex-row md:flex-col gap-2 flex-shrink-0">
             <Button
               size="md"
-              className="bg-blue-600 text-white hover:bg-blue-700 font-semibold shadow-xs"
+              className="bg-slate-900 text-white hover:bg-slate-800 font-medium shadow-xs"
               icon={<PlusCircle className="h-4 w-4" />}
               onClick={() => navigate('/entries/new')}
             >

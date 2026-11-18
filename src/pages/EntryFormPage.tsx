@@ -142,17 +142,17 @@ function GeneratedSection({
   if (!value) return null;
 
   return (
-    <div className="mt-3 pt-3 border-t border-slate-200/90 bg-slate-50/60 -mx-4 px-4 pb-2 rounded-b-2xl">
+    <div className="mt-3 pt-3 border-t border-slate-100 bg-slate-50/50 -mx-4 px-4 pb-2 rounded-b-xl">
       <div className="flex items-center justify-between mb-1.5 gap-2">
-        <span className="text-[11px] font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+        <span className="text-[11px] font-semibold text-slate-600 uppercase tracking-wider flex items-center gap-1.5">
           <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-          <span>Formal Academic Record</span>
+          <span>Formal Record</span>
         </span>
         <div className="flex gap-1.5">
           <button
             type="button"
             onClick={handleCopy}
-            className="text-xs px-2 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 flex items-center gap-1 font-medium shadow-2xs transition-colors"
+            className="text-xs px-2 py-1 rounded-md bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 flex items-center gap-1 font-medium shadow-2xs transition-colors cursor-pointer"
           >
             {copied ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />}
             <span>{copied ? 'Copied' : 'Copy'}</span>
@@ -161,7 +161,7 @@ function GeneratedSection({
             type="button"
             onClick={onRegenerate}
             disabled={loading}
-            className="text-xs px-2.5 py-1 rounded-lg bg-blue-600 text-white hover:bg-blue-700 flex items-center gap-1 font-semibold shadow-2xs transition-colors disabled:opacity-50"
+            className="text-xs px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200/80 flex items-center gap-1 font-medium transition-colors disabled:opacity-50 cursor-pointer"
           >
             {loading ? <Spinner size="sm" /> : <RefreshCw className="h-3 w-3" />}
             <span>Re-polish</span>
@@ -171,8 +171,8 @@ function GeneratedSection({
       <textarea
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full rounded-xl border border-blue-200/90 bg-white px-3.5 py-2.5 text-sm text-slate-900 leading-relaxed
-          focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none shadow-2xs transition-all min-h-[80px]"
+        className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 leading-relaxed
+          focus:border-slate-800 focus:ring-1 focus:ring-slate-800 outline-none shadow-2xs transition-all min-h-[80px]"
         rows={Math.max(2, value.split('\n').length + 1)}
       />
     </div>
@@ -737,7 +737,7 @@ export function EntryFormPage() {
             {SECTIONS.map((sec) => (
               <div
                 key={sec.key}
-                className="rounded-2xl border border-slate-200/90 p-4 bg-white shadow-2xs hover:border-slate-300 transition-colors"
+                className="rounded-xl border border-slate-200/80 p-4 bg-white shadow-2xs hover:border-slate-300 transition-colors"
               >
                 <Textarea
                   label={sec.label}

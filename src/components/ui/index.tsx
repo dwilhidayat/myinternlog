@@ -31,17 +31,17 @@ export function Button({
   };
   const variants = {
     primary:
-      'bg-blue-600 text-white hover:bg-blue-700 active:bg-blue-800 shadow-sm shadow-blue-600/20 focus-visible:ring-blue-600',
+      'bg-blue-600 text-white hover:bg-blue-700 active:bg-blue-800 shadow-xs focus-visible:ring-blue-600',
     gradient:
-      'bg-blue-600 text-white hover:bg-blue-700 active:bg-blue-800 shadow-sm shadow-blue-600/20 focus-visible:ring-blue-600',
+      'bg-blue-600 text-white hover:bg-blue-700 active:bg-blue-800 shadow-xs focus-visible:ring-blue-600',
     secondary:
-      'bg-slate-100 text-slate-800 hover:bg-slate-200 active:bg-slate-300 border border-slate-200/90 focus-visible:ring-slate-400',
+      'bg-slate-100 text-slate-800 hover:bg-slate-200 active:bg-slate-300 border border-slate-200/80 focus-visible:ring-slate-400',
     danger:
-      'bg-rose-600 text-white hover:bg-rose-700 active:bg-rose-800 shadow-sm shadow-rose-600/20 focus-visible:ring-rose-600',
+      'bg-rose-600 text-white hover:bg-rose-700 active:bg-rose-800 shadow-xs focus-visible:ring-rose-600',
     ghost:
       'text-slate-700 hover:bg-slate-100 active:bg-slate-200 shadow-none border-transparent focus-visible:ring-slate-400',
     outline:
-      'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 hover:text-slate-900 hover:border-slate-400 active:bg-slate-100 shadow-none focus-visible:ring-slate-400',
+      'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-slate-900 hover:border-slate-300 active:bg-slate-100 shadow-2xs focus-visible:ring-slate-400',
   };
 
   return (
@@ -99,13 +99,13 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             id={inputId}
             maxLength={maxLength}
             value={value}
-            className={`w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 
-              shadow-xs transition-all duration-150 outline-hidden
-              focus:border-blue-600 focus:ring-3 focus:ring-blue-600/15
+            className={`w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 
+              shadow-2xs transition-all duration-150 outline-hidden
+              focus:border-slate-800 focus:ring-1 focus:ring-slate-800
               disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed
-              ${icon ? 'pl-10' : ''}
-              ${action ? 'pr-10' : ''}
-              ${error ? 'border-rose-500 ring-2 ring-rose-500/10 focus:border-rose-600 focus:ring-rose-500/20' : ''}
+              ${icon ? 'pl-9' : ''}
+              ${action ? 'pr-9' : ''}
+              ${error ? 'border-rose-400 ring-1 ring-rose-400 focus:border-rose-600 focus:ring-rose-600' : ''}
               ${className}`}
             {...props}
           />
@@ -196,11 +196,11 @@ export function Textarea({ label, error, hint, className = '', id, maxLength, va
         id={inputId}
         maxLength={maxLength}
         value={value}
-        className={`w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400
-          shadow-xs transition-all duration-150 outline-hidden min-h-[90px] leading-relaxed
-          focus:border-blue-600 focus:ring-3 focus:ring-blue-600/15
+        className={`w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400
+          shadow-2xs transition-all duration-150 outline-hidden min-h-[90px] leading-relaxed
+          focus:border-slate-800 focus:ring-1 focus:ring-slate-800
           disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed
-          ${error ? 'border-rose-500 ring-2 ring-rose-500/10 focus:border-rose-600 focus:ring-rose-500/20' : ''}
+          ${error ? 'border-rose-400 ring-1 ring-rose-400 focus:border-rose-600 focus:ring-rose-600' : ''}
           ${className}`}
         {...props}
       />
@@ -237,8 +237,8 @@ export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
 export function Card({ children, className = '', hoverEffect = false, ...props }: CardProps) {
   return (
     <div
-      className={`bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.02)] ${
-        hoverEffect ? 'hover:shadow-md hover:border-slate-300 transition-all duration-200' : ''
+      className={`bg-white rounded-xl border border-slate-200/70 shadow-[0_1px_2px_0_rgba(0,0,0,0.02)] ${
+        hoverEffect ? 'hover:border-slate-300 hover:shadow-xs transition-all duration-150' : ''
       } ${className}`}
       {...props}
     >
@@ -260,24 +260,24 @@ export function Badge({
 }) {
   const styles: Record<BadgeVariant, { container: string; dot: string }> = {
     draft: {
-      container: 'bg-amber-50 text-amber-900 border-amber-300',
-      dot: 'bg-amber-600',
+      container: 'bg-amber-50/80 text-amber-800 border-amber-200',
+      dot: 'bg-amber-500',
     },
     completed: {
-      container: 'bg-emerald-50 text-emerald-900 border-emerald-300',
+      container: 'bg-emerald-50/80 text-emerald-800 border-emerald-200',
       dot: 'bg-emerald-600',
     },
     blue: {
-      container: 'bg-blue-50 text-blue-900 border-blue-200',
+      container: 'bg-blue-50/80 text-blue-800 border-blue-200',
       dot: 'bg-blue-600',
     },
     indigo: {
-      container: 'bg-indigo-50 text-indigo-900 border-indigo-200',
-      dot: 'bg-indigo-600',
+      container: 'bg-slate-100 text-slate-800 border-slate-200',
+      dot: 'bg-slate-500',
     },
     default: {
-      container: 'bg-slate-100 text-slate-800 border-slate-300',
-      dot: 'bg-slate-500',
+      container: 'bg-slate-100 text-slate-700 border-slate-200',
+      dot: 'bg-slate-400',
     },
   };
 
@@ -285,7 +285,7 @@ export function Badge({
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${current.container} shadow-2xs select-none`}
+      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-medium border ${current.container} select-none`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${current.dot}`} />
       {children}

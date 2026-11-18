@@ -71,19 +71,19 @@ export function Sidebar() {
     .toUpperCase();
 
   return (
-    <aside className="hidden md:flex flex-col w-64 min-h-screen bg-white border-r border-slate-200/80 fixed left-0 top-0 bottom-0 z-40">
+    <aside className="hidden md:flex flex-col w-60 min-h-screen bg-white border-r border-slate-200/70 fixed left-0 top-0 bottom-0 z-40">
       {/* Brand Header */}
-      <div className="p-5 border-b border-slate-100">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-sm shadow-blue-600/20">
-            <GraduationCap className="h-5 w-5" />
+      <div className="p-4 border-b border-slate-100">
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-lg bg-slate-900 flex items-center justify-center text-white shadow-2xs">
+            <GraduationCap className="h-4 w-4 stroke-[1.75]" />
           </div>
           <div className="min-w-0">
-            <h1 className="font-extrabold text-slate-900 text-base leading-tight tracking-tight">
+            <h1 className="font-bold text-slate-900 text-sm leading-tight tracking-tight">
               MyInternLog
             </h1>
-            <p className="text-[11px] font-medium text-slate-500 mt-0.5">
-              Industrial Training System
+            <p className="text-[10px] text-slate-500 font-medium truncate">
+              {settings.organisation || 'Industrial Training'}
             </p>
           </div>
         </div>
@@ -91,16 +91,16 @@ export function Sidebar() {
         {/* Quick New Entry CTA in Sidebar */}
         <button
           onClick={() => navigate('/entries/new')}
-          className="mt-4 w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-blue-600 text-white text-xs font-semibold shadow-sm shadow-blue-600/20 hover:bg-blue-700 active:scale-[0.98] transition-all"
+          className="mt-3.5 w-full flex items-center justify-center gap-2 h-8 px-3 rounded-lg bg-slate-900 text-white text-xs font-medium hover:bg-slate-800 transition-all cursor-pointer shadow-2xs"
         >
-          <PlusCircle className="h-4 w-4" />
+          <PlusCircle className="h-3.5 w-3.5" />
           <span>Record New Entry</span>
         </button>
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-        <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+      <nav className="flex-1 px-2.5 py-3 space-y-0.5 overflow-y-auto">
+        <p className="px-2 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
           Navigation
         </p>
         {navItems.map(({ to, icon: Icon, label }) => (
@@ -109,25 +109,25 @@ export function Sidebar() {
             to={to}
             end={to === '/'}
             className={({ isActive }) =>
-              `flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-150 group
+              `flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium transition-all duration-150 group
               ${isActive
-                ? 'bg-blue-50 text-blue-700 shadow-2xs'
+                ? 'bg-slate-100 text-slate-900 font-semibold'
                 : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
               }`
             }
           >
             {({ isActive }) => (
               <>
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2.5">
                   <Icon
-                    className={`h-4.5 w-4.5 transition-colors ${
-                      isActive ? 'text-blue-600 stroke-[2.25]' : 'text-slate-400 group-hover:text-slate-600 stroke-[1.75]'
+                    className={`h-4 w-4 transition-colors ${
+                      isActive ? 'text-slate-900 stroke-[2]' : 'text-slate-400 group-hover:text-slate-600 stroke-[1.75]'
                     }`}
                   />
                   <span>{label}</span>
                 </div>
                 {isActive && (
-                  <div className="w-1.5 h-1.5 rounded-full bg-blue-600" />
+                  <div className="w-1.5 h-1.5 rounded-full bg-slate-900" />
                 )}
               </>
             )}
@@ -135,22 +135,22 @@ export function Sidebar() {
         ))}
 
         {/* Sidebar Mini Tracker */}
-        <div className="pt-5 px-1">
-          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 space-y-2">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-slate-700">Internship Pace</span>
-              <span className="font-bold text-blue-600 text-[11px]">
+        <div className="pt-4 px-1">
+          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/70 space-y-1.5">
+            <div className="flex items-center justify-between text-[11px]">
+              <span className="font-medium text-slate-700">Internship Progress</span>
+              <span className="font-semibold text-slate-900 text-[11px]">
                 {currentWeek ? `Week ${currentWeek}` : 'Active'}
               </span>
             </div>
             <div className="h-1.5 w-full bg-slate-200/80 rounded-full overflow-hidden">
               <div
-                className="h-full bg-blue-600 rounded-full transition-all duration-300"
+                className="h-full bg-slate-900 rounded-full transition-all duration-300"
                 style={{ width: `${Math.min(100, Math.max(10, completedCount * 5))}%` }}
               />
             </div>
-            <div className="flex items-center justify-between text-[11px] text-slate-500 pt-0.5">
-              <span>{completedCount} entries completed</span>
+            <div className="flex items-center justify-between text-[10px] text-slate-500 pt-0.5">
+              <span>{completedCount} entries recorded</span>
               <ChevronRight className="h-3 w-3 text-slate-400" />
             </div>
           </div>
@@ -158,14 +158,14 @@ export function Sidebar() {
       </nav>
 
       {/* Footer / User Profile */}
-      <div className="p-3 border-t border-slate-100 bg-slate-50/50">
-        <div className="flex items-center justify-between p-2 rounded-xl bg-white border border-slate-200/70">
+      <div className="p-3 border-t border-slate-100">
+        <div className="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 transition-colors">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 font-bold text-xs flex items-center justify-center flex-shrink-0">
+            <div className="w-7 h-7 rounded-md bg-slate-200 text-slate-700 font-semibold text-xs flex items-center justify-center flex-shrink-0">
               {userInitials}
             </div>
             <div className="min-w-0">
-              <p className="text-xs font-semibold text-slate-800 truncate leading-tight">
+              <p className="text-xs font-medium text-slate-800 truncate leading-tight">
                 {user?.email?.split('@')[0] || 'Student'}
               </p>
               <p className="text-[10px] text-slate-400 truncate leading-tight mt-0.5">
@@ -175,10 +175,10 @@ export function Sidebar() {
           </div>
           <button
             onClick={handleSignOut}
-            className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
+            className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-md transition-colors cursor-pointer"
             title="Sign Out"
           >
-            <LogOut className="h-4 w-4" />
+            <LogOut className="h-3.5 w-3.5" />
           </button>
         </div>
       </div>
@@ -200,13 +200,13 @@ export function TopHeader() {
   const title = pageTitles[location.pathname] || (location.pathname.includes('/edit') ? 'Edit Entry' : 'Logbook Record');
 
   return (
-    <header className="sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-slate-200/70 px-4 sm:px-6 py-3 flex items-center justify-between">
+    <header className="sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-slate-200/60 px-4 sm:px-6 py-2.5 flex items-center justify-between">
       <div className="flex items-center gap-2.5">
-        <div className="md:hidden w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-sm">
+        <div className="md:hidden w-7 h-7 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold text-xs">
           ML
         </div>
         <div>
-          <h2 className="text-sm font-bold text-slate-900 leading-tight">{title}</h2>
+          <h2 className="text-sm font-semibold text-slate-900 leading-tight">{title}</h2>
           <p className="text-[11px] text-slate-500 hidden sm:block">
             {settings.organisation ? `${settings.organisation} · ` : ''}{settings.department || 'Internship'}
           </p>
@@ -214,7 +214,7 @@ export function TopHeader() {
       </div>
 
       <div className="flex items-center gap-2">
-        <span className="text-xs font-medium text-slate-500 bg-slate-100/90 px-2.5 py-1 rounded-lg">
+        <span className="text-xs font-medium text-slate-500">
           {new Date().toLocaleDateString('en-MY', { weekday: 'short', day: 'numeric', month: 'short' })}
         </span>
       </div>
@@ -226,7 +226,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <Sidebar />
-      <div className="md:ml-64 min-h-screen flex flex-col">
+      <div className="md:ml-60 min-h-screen flex flex-col">
         <TopHeader />
         <main className="flex-1">{children}</main>
       </div>

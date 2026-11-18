@@ -258,9 +258,9 @@ export function AttendanceCalendar({
 
       {/* ─── Month View Calendar Grid ────────────────────────────────────────── */}
       {viewMode === 'month' && (
-        <div className="border border-slate-200 rounded-2xl overflow-hidden bg-white shadow-2xs">
+        <div className="border border-slate-200/80 rounded-xl overflow-hidden bg-white shadow-2xs">
           {/* Day of week header row */}
-          <div className="grid grid-cols-7 bg-slate-50/90 border-b border-slate-200 text-center py-2 text-xs font-bold text-slate-600">
+          <div className="grid grid-cols-7 bg-slate-50/80 border-b border-slate-200 text-center py-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, idx) => (
               <div key={day} className={idx >= 5 ? 'text-slate-400 font-medium' : ''}>
                 {day}
@@ -301,7 +301,7 @@ export function AttendanceCalendar({
                       : 'bg-white'
                   } ${
                     isTodayDay
-                      ? 'ring-2 ring-blue-500 ring-inset bg-blue-50/20'
+                      ? 'ring-1 ring-slate-900 ring-inset bg-slate-50/50'
                       : isMissingWorkday
                       ? 'hover:bg-amber-50/40'
                       : 'hover:bg-slate-50/80'
@@ -310,11 +310,11 @@ export function AttendanceCalendar({
                   {/* Date number and badges */}
                   <div className="flex items-center justify-between mb-1">
                     <span
-                      className={`text-xs font-bold rounded-md px-1.5 py-0.5 ${
+                      className={`text-xs font-semibold rounded px-1 py-0.5 ${
                         isTodayDay
-                          ? 'bg-blue-600 text-white'
+                          ? 'bg-slate-900 text-white font-bold'
                           : isMissingWorkday
-                          ? 'text-amber-800 font-extrabold'
+                          ? 'text-amber-800 font-bold'
                           : inCurrentMonth
                           ? 'text-slate-700'
                           : 'text-slate-300'
@@ -392,14 +392,14 @@ export function AttendanceCalendar({
             return (
               <div
                 key={day.iso}
-                className={`rounded-2xl p-3.5 border transition-all ${
+                className={`rounded-xl p-3 border transition-all ${
                   day.isToday
-                    ? 'border-blue-500 bg-blue-50/40 ring-2 ring-blue-500/20'
+                    ? 'border-slate-800 bg-slate-50/70 ring-1 ring-slate-800'
                     : hasEntry
-                    ? 'border-slate-200 bg-white'
+                    ? 'border-slate-200/80 bg-white'
                     : day.isMissing
-                    ? 'border-amber-300 bg-amber-50/30'
-                    : 'border-slate-200/80 bg-slate-50/60'
+                    ? 'border-amber-200 bg-amber-50/40'
+                    : 'border-slate-200/60 bg-slate-50/40'
                 }`}
               >
                 <div className="flex items-center justify-between mb-2">

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { Input, PasswordInput, Button, AlertBox } from '../components/ui';
-import { GraduationCap, ShieldCheck, Cloud, FileText } from 'lucide-react';
+import { GraduationCap } from 'lucide-react';
 
 function parseFirebaseError(code: string, rawMessage?: string): string {
   const map: Record<string, string> = {
@@ -46,29 +46,29 @@ export function LoginPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4 py-12">
-      <div className="w-full max-w-md">
+      <div className="w-full max-w-sm">
         {/* Logo & Header */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-14 h-14 bg-blue-600 rounded-2xl mb-4 shadow-sm shadow-blue-600/20 text-white">
-            <GraduationCap className="h-7 w-7" />
+        <div className="text-center mb-6">
+          <div className="inline-flex items-center justify-center w-11 h-11 bg-slate-900 rounded-xl mb-3 text-white shadow-xs">
+            <GraduationCap className="h-5 w-5 stroke-[1.75]" />
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="text-xl font-bold tracking-tight text-slate-900">
             MyInternLog
           </h1>
-          <p className="text-slate-500 text-sm mt-1.5 font-medium">
-            Industrial Training & Attendance Record
+          <p className="text-slate-500 text-xs mt-1">
+            Industrial Training Logbook & Attendance
           </p>
         </div>
 
-        <div className="bg-white rounded-3xl border border-slate-200/90 shadow-lg shadow-slate-200/50 p-6 sm:p-8">
-          <div className="mb-6">
-            <h2 className="text-xl font-bold text-slate-900 tracking-tight">Sign In</h2>
-            <p className="text-xs text-slate-500 mt-1">Access your saved logbook entries and sync across devices</p>
+        <div className="bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_0_rgba(0,0,0,0.02)] p-6 sm:p-7">
+          <div className="mb-5">
+            <h2 className="text-base font-bold text-slate-900 tracking-tight">Sign In</h2>
+            <p className="text-xs text-slate-500 mt-0.5">Enter your email and password to access your entries</p>
           </div>
 
-          {error && <div className="mb-5"><AlertBox type="error">{error}</AlertBox></div>}
+          {error && <div className="mb-4"><AlertBox type="error">{error}</AlertBox></div>}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-3.5">
             <Input
               label="Email Address"
               type="email"
@@ -89,43 +89,27 @@ export function LoginPage() {
             <Button
               type="submit"
               loading={loading}
-              className="w-full h-11 font-bold text-sm bg-blue-600 hover:bg-blue-700 shadow-sm shadow-blue-500/25 mt-2"
-              size="lg"
+              className="w-full h-10 font-semibold text-sm bg-slate-900 hover:bg-slate-800 active:bg-slate-950 text-white shadow-xs mt-2"
+              size="md"
             >
-              Sign In to Logbook
+              Sign In
             </Button>
           </form>
 
-          <div className="mt-6 pt-5 border-t border-slate-100 text-center space-y-2">
+          <div className="mt-5 pt-4 border-t border-slate-100 text-center space-y-2">
             <Link
               to="/reset-password"
-              className="text-xs font-semibold text-blue-600 hover:text-blue-800 hover:underline block"
+              className="text-xs font-medium text-slate-600 hover:text-slate-900 hover:underline block"
             >
               Forgot your password?
             </Link>
-            <p className="text-xs text-slate-600 pt-1">
+            <p className="text-xs text-slate-500">
               Don't have an account yet?{' '}
-              <Link to="/register" className="text-blue-600 hover:underline font-bold">
+              <Link to="/register" className="text-blue-600 hover:underline font-semibold">
                 Create one now
               </Link>
             </p>
           </div>
-        </div>
-
-        {/* Institutional Trust Indicators */}
-        <div className="mt-6 flex items-center justify-center gap-5 text-[11px] font-medium text-slate-500">
-          <span className="flex items-center gap-1.5">
-            <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-            <span>Private & Isolated</span>
-          </span>
-          <span className="flex items-center gap-1.5">
-            <Cloud className="h-3.5 w-3.5 text-blue-600" />
-            <span>Cloud Sync</span>
-          </span>
-          <span className="flex items-center gap-1.5">
-            <FileText className="h-3.5 w-3.5 text-slate-600" />
-            <span>Word Export</span>
-          </span>
         </div>
       </div>
     </div>
@@ -167,28 +151,28 @@ export function RegisterPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4 py-12">
-      <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-14 h-14 bg-blue-600 rounded-2xl mb-4 shadow-sm shadow-blue-600/20 text-white">
-            <GraduationCap className="h-7 w-7" />
+      <div className="w-full max-w-sm">
+        <div className="text-center mb-6">
+          <div className="inline-flex items-center justify-center w-11 h-11 bg-slate-900 rounded-xl mb-3 text-white shadow-xs">
+            <GraduationCap className="h-5 w-5 stroke-[1.75]" />
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="text-xl font-bold tracking-tight text-slate-900">
             MyInternLog
           </h1>
-          <p className="text-slate-500 text-sm mt-1.5 font-medium">Create your free internship account</p>
+          <p className="text-slate-500 text-xs mt-1">Create your internship logbook account</p>
         </div>
 
-        <div className="bg-white rounded-3xl border border-slate-200/90 shadow-lg shadow-slate-200/50 p-6 sm:p-8">
-          <div className="mb-6">
-            <h2 className="text-xl font-bold text-slate-900 tracking-tight">Create Account</h2>
-            <p className="text-xs text-slate-500 mt-1">
-              Your entries will sync automatically across your phone, laptop, and desktop.
+        <div className="bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_0_rgba(0,0,0,0.02)] p-6 sm:p-7">
+          <div className="mb-5">
+            <h2 className="text-base font-bold text-slate-900 tracking-tight">Create Account</h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Sync daily records seamlessly across your devices
             </p>
           </div>
 
-          {error && <div className="mb-5"><AlertBox type="error">{error}</AlertBox></div>}
+          {error && <div className="mb-4"><AlertBox type="error">{error}</AlertBox></div>}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-3.5">
             <Input
               label="Email Address"
               type="email"
@@ -205,7 +189,6 @@ export function RegisterPage() {
               required
               autoComplete="new-password"
               placeholder="At least 6 characters"
-              hint="Must contain a minimum of 6 characters."
             />
             <PasswordInput
               label="Confirm Password"
@@ -218,16 +201,16 @@ export function RegisterPage() {
             <Button
               type="submit"
               loading={loading}
-              className="w-full h-11 font-bold text-sm bg-blue-600 hover:bg-blue-700 shadow-sm shadow-blue-500/25 mt-2"
-              size="lg"
+              className="w-full h-10 font-semibold text-sm bg-slate-900 hover:bg-slate-800 active:bg-slate-950 text-white shadow-xs mt-2"
+              size="md"
             >
               Register & Start Logging
             </Button>
           </form>
 
-          <p className="mt-6 pt-5 border-t border-slate-100 text-center text-xs text-slate-600">
+          <p className="mt-5 pt-4 border-t border-slate-100 text-center text-xs text-slate-500">
             Already have an account?{' '}
-            <Link to="/login" className="text-blue-600 hover:underline font-bold">
+            <Link to="/login" className="text-blue-600 hover:underline font-semibold">
               Sign in
             </Link>
           </p>
@@ -262,26 +245,26 @@ export function ResetPasswordPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4 py-12">
-      <div className="w-full max-w-md">
-        <div className="bg-white rounded-3xl border border-slate-200/90 shadow-lg shadow-slate-200/50 p-6 sm:p-8">
-          <div className="mb-6">
-            <h2 className="text-xl font-bold text-slate-900 tracking-tight">Reset Password</h2>
+      <div className="w-full max-w-sm">
+        <div className="bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_0_rgba(0,0,0,0.02)] p-6 sm:p-7">
+          <div className="mb-5">
+            <h2 className="text-base font-bold text-slate-900 tracking-tight">Reset Password</h2>
             <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-              Enter your registered email address and we will send you a password reset link.
+              Enter your email and we'll send a password reset link.
             </p>
           </div>
 
-          {error && <div className="mb-5"><AlertBox type="error">{error}</AlertBox></div>}
+          {error && <div className="mb-4"><AlertBox type="error">{error}</AlertBox></div>}
           {sent && (
-            <div className="mb-5">
+            <div className="mb-4">
               <AlertBox type="success">
-                Password reset email sent! Check your inbox (and spam folder) and follow the link to set a new password.
+                Password reset link sent to your email. Follow the instructions to reset your password.
               </AlertBox>
             </div>
           )}
 
           {!sent && (
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-3.5">
               <Input
                 label="Email Address"
                 type="email"
@@ -293,20 +276,21 @@ export function ResetPasswordPage() {
               <Button
                 type="submit"
                 loading={loading}
-                className="w-full py-2.5 font-bold text-sm bg-blue-600 hover:bg-blue-700 shadow-sm shadow-blue-500/25"
+                className="w-full h-10 font-semibold text-sm bg-slate-900 hover:bg-slate-800 active:bg-slate-950 text-white shadow-xs"
+                size="md"
               >
                 Send Reset Email
               </Button>
             </form>
           )}
 
-          <div className="mt-6 pt-5 border-t border-slate-100 text-center space-y-2">
+          <div className="mt-5 pt-4 border-t border-slate-100 text-center space-y-2">
             <Link to="/login" className="text-xs font-semibold text-blue-600 hover:underline block">
               Back to Sign In
             </Link>
             <p className="text-xs text-slate-500">
               Don't have an account yet?{' '}
-              <Link to="/register" className="text-blue-600 hover:underline font-bold">
+              <Link to="/register" className="text-blue-600 hover:underline font-semibold">
                 Create one
               </Link>
             </p>
