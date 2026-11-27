@@ -1,25 +1,23 @@
 @import "tailwindcss";
 
 @theme {
-  --color-navy-50: #f8fafc;
-  --color-navy-100: #f1f5f9;
-  --color-navy-200: #e2e8f0;
-  --color-navy-300: #cbd5e1;
-  --color-navy-400: #94a3b8;
-  --color-navy-500: #64748b;
-  --color-navy-600: #475569;
-  --color-navy-700: #334155;
-  --color-navy-800: #1e293b;
-  --color-navy-900: #0f172a;
+  --color-oxford-50: #f2f5f9;
+  --color-oxford-100: #e2e9f2;
+  --color-oxford-200: #c3d3e5;
+  --color-oxford-500: #2b4c73;
+  --color-oxford-600: #1e3a5f;
+  --color-oxford-700: #182e4d;
+  --color-oxford-800: #152232;
+  --color-oxford-900: #0e1722;
 
-  --color-blue-50: #eff6ff;
-  --color-blue-100: #dbeafe;
-  --color-blue-200: #bfdbfe;
-  --color-blue-300: #93c5fd;
-  --color-blue-400: #60a5fa;
-  --color-blue-500: #3b82f6;
-  --color-blue-600: #2563eb;
-  --color-blue-700: #1d4ed8;
+  --color-paper-50: #fbfaf7;
+  --color-paper-100: #f6f4ef;
+  --color-paper-200: #ece8df;
+  --color-paper-300: #dfd9cc;
+
+  --font-serif-display: 'Newsreader', Georgia, Cambria, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 :root {
@@ -27,48 +25,45 @@
 }
 
 body {
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', Roboto, sans-serif;
-  background-color: #f8fafc;
-  background-image: 
-    radial-gradient(at 100% 0%, rgba(241, 245, 249, 0.6) 0, transparent 40%),
-    radial-gradient(at 0% 10%, rgba(226, 232, 240, 0.4) 0, transparent 40%);
-  background-attachment: fixed;
-  color: #0f172a;
+  font-family: var(--font-sans);
+  background-color: #f6f4ef;
+  color: #1c1917;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.011em;
+}
+
+.font-display {
+  font-family: var(--font-serif-display);
+  font-optical-sizing: auto;
 }
 
 code, kbd, samp, pre, .font-mono {
-  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: var(--font-mono);
 }
 
-/* Subtle, deliberate text selection */
 ::selection {
-  background-color: #e2e8f0;
-  color: #0f172a;
+  background-color: #dbeafe;
+  color: #152232;
 }
 
-/* Smooth scrolling */
 html {
   scroll-behavior: smooth;
 }
 
-/* Modern, non-intrusive focus ring */
 *:focus-visible {
-  outline: 2px solid #0f172a;
+  outline: 2px solid #1e3a5f;
   outline-offset: 2px;
 }
 
-/* Textarea resize */
 textarea {
   resize: vertical;
 }
 
-/* Ultra-clean Thin Scrollbar */
+/* Thin, unobtrusive scrollbar */
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
@@ -76,25 +71,64 @@ textarea {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #d6d3cd;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #a8a29e;
 }
 
-/* Tactile button surface utilities */
+/* Tactile elevation tokens */
 .btn-tactile {
-  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05), inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+  box-shadow: 0 1px 2px rgba(21, 34, 50, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .btn-tactile-white {
-  box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.04), inset 0 1px 0 0 rgba(255, 255, 255, 0.8);
+  box-shadow: 0 1px 2px rgba(28, 25, 23, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
-/* Editorial Dossier Paper Surface */
+.paper-card {
+  background: #ffffff;
+  border: 1px solid #e7e4dc;
+  box-shadow: 0 1px 2px rgba(28, 25, 23, 0.03), 0 4px 12px -4px rgba(28, 25, 23, 0.03);
+}
+
 .dossier-paper {
   background: #ffffff;
-  box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.03), 0 1px 2px -1px rgba(15, 23, 42, 0.02);
+  border: 1px solid #e2ddd3;
+  box-shadow: 0 1px 3px rgba(28, 25, 23, 0.04), 0 12px 32px -12px rgba(21, 34, 50, 0.08);
+}
+
+/* Clean A4 print formatting when using browser Print */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 17.78mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #102a43 !important;
+  }
+
+  aside,
+  header,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+
+  main,
+  .print-full {
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .dossier-paper {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
 }

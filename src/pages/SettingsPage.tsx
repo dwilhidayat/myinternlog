@@ -5,20 +5,37 @@ import {
   FileCode,
   CheckCircle2,
   ShieldCheck,
-  Building2,
-  GraduationCap,
-  Calendar,
-  User,
   Key,
-  Database,
   ExternalLink,
 } from 'lucide-react';
 import { useLogbook } from '../contexts/LogbookContext';
 import { useAuth } from '../contexts/AuthContext';
-import { Input, PasswordInput, Button, Card, AlertBox, PageWrapper, SectionHeading } from '../components/ui';
+import { Input, PasswordInput, Button, Card, AlertBox, PageWrapper } from '../components/ui';
 import { exportEntriesToCSV, exportEntriesToJSON } from '../utils/helpers';
 import { getStoredGeminiApiKey, setStoredGeminiApiKey, testGeminiApiKey } from '../services/aiService';
 import type { UserSettings } from '../types';
+
+function SettingsRow({
+  title,
+  description,
+  children,
+}: {
+  title: string;
+  description: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-8 py-6 first:pt-0 border-b border-[#e5e1d8] last:border-b-0">
+      <div className="lg:col-span-4 space-y-1">
+        <h3 className="text-sm font-bold text-[#152232] tracking-tight">{title}</h3>
+        <p className="text-xs text-stone-500 leading-relaxed">{description}</p>
+      </div>
+      <div className="lg:col-span-8">
+        <Card className="p-5 sm:p-6">{children}</Card>
+      </div>
+    </div>
+  );
+}
 
 export function SettingsPage() {
   const { settings, updateSettings, entries } = useLogbook();
@@ -39,7 +56,7 @@ export function SettingsPage() {
   }, [settings]);
 
   const handleChange = (key: keyof UserSettings) => (
-    e: React.ChangeEvent<HTMLInputElement>
+    e: React.ChangeEvent<HTMLInputElement>,
   ) => {
     setForm((prev) => ({ ...prev, [key]: e.target.value }));
   };
@@ -62,7 +79,7 @@ export function SettingsPage() {
       };
       await updateSettings(updatedSettings);
       setStoredGeminiApiKey(geminiApiKey.trim());
-      toast.success('Settings and API configuration saved across all your devices.');
+      toast.success('Settings and API configuration saved across your devices.');
     } catch (err: unknown) {
       toast.error((err as Error).message || 'Failed to save settings.');
     } finally {
@@ -111,75 +128,66 @@ export function SettingsPage() {
   return (
     <PageWrapper
       maxWidth="5xl"
-      title="Internship & AI Settings"
-      subtitle="Configure your placement profile, Gemini AI writing assistant, and data backups"
+      title="Settings & Profile"
+      subtitle="Manage your placement metadata printed on Word & PDF exports, AI key, and local backups"
     >
-      <form onSubmit={handleSave} className="space-y-6">
-        {/* Storage status banner */}
+      {/* Storage Sync Status */}
+      <div className="mb-6">
         {isLocalMode ? (
           <AlertBox type="warning">
-            <p className="font-bold text-xs text-amber-900">Storage Mode: Local Browser Storage</p>
-            <p className="mt-0.5 text-xs text-amber-800 leading-relaxed">
-              Your entries are stored safely in this browser's persistent storage. If you connect Firebase later, you can sync entries across devices seamlessly.
+            <p className="font-bold text-xs text-amber-950">Storage Mode: Local Browser Storage</p>
+            <p className="mt-0.5 text-xs text-amber-900 leading-relaxed">
+              Your entries are stored locally in this browser. Connect Firebase to sync records across devices.
             </p>
           </AlertBox>
         ) : (
-          <div className="bg-emerald-50/80 border border-emerald-200/80 rounded-2xl p-4 text-xs text-emerald-900 flex items-center justify-between shadow-2xs">
+          <div className="bg-emerald-50/75 border border-emerald-200/80 rounded-xl px-4 py-3 text-xs text-emerald-950 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <div className="p-1.5 rounded-xl bg-emerald-100 text-emerald-700">
-                <ShieldCheck className="h-4 w-4" />
-              </div>
+              <ShieldCheck className="h-4.5 w-4.5 text-emerald-700 shrink-0" />
               <div>
-                <p className="font-bold text-slate-900">Cloud Sync Active</p>
-                <p className="text-slate-600 mt-0.5">Connected to Firebase Cloud Firestore. Entries sync across phone & laptop.</p>
+                <p className="font-semibold text-[#152232]">Cloud Sync Active</p>
+                <p className="text-stone-600 mt-0.5">
+                  Connected to Firebase Cloud Firestore. Entries sync across phone and laptop.
+                </p>
               </div>
             </div>
-            <span className="hidden sm:inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white">
-              Online
+            <span className="hidden sm:inline-block text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-emerald-700 text-white">
+              ONLINE
             </span>
           </div>
         )}
+      </div>
 
-        {/* Gemini Writing Key Section */}
-        <Card className="p-6 border-slate-200/90 bg-white shadow-xs">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
-            <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-xl bg-slate-100 text-slate-700">
-                <Key className="h-4 w-4" />
-              </div>
-              <div>
-                <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
-                  Gemini API Writing Key
-                </h3>
-                <p className="text-xs text-slate-500">Client-Side Integration for Formal Sentence Assistance</p>
-              </div>
+      <form onSubmit={handleSave}>
+        <SettingsRow
+          title="Gemini API Writing Key"
+          description="Used directly from your browser to expand bullet points into formal academic paragraphs. Free from Google AI Studio."
+        >
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-stone-700">Personal Key</span>
+              <a
+                href="https://aistudio.google.com/app/apikey"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#1e3a5f] hover:underline"
+              >
+                <span>Get free key at AI Studio</span>
+                <ExternalLink className="h-3 w-3" />
+              </a>
             </div>
 
-            <a
-              href="https://aistudio.google.com/app/apikey"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-800 hover:underline"
-            >
-              <span>Get API Key</span>
-              <ExternalLink className="h-3 w-3" />
-            </a>
-          </div>
-
-          <div className="space-y-3">
             <PasswordInput
-              label="Gemini API Key"
               value={geminiApiKey}
               onChange={(e) => {
                 setGeminiApiKey(e.target.value);
                 setTestResult(null);
               }}
-              placeholder="Paste your Gemini key here (starts with AQ. or AIzaSy...)"
-              hint="Saved securely to your private cloud profile so it syncs across both laptop and phone."
+              placeholder="Paste your Gemini key here (starts with AIzaSy...)"
+              hint="Stored privately in your user profile. Never shared with third-party servers."
               className="font-mono text-xs"
             />
 
-            {/* Test Connection Button & Result */}
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <Button
                 type="button"
@@ -187,82 +195,65 @@ export function SettingsPage() {
                 size="sm"
                 onClick={handleTestKey}
                 loading={testingKey}
-                icon={<Key className="h-3.5 w-3.5 text-slate-500" />}
-                className="font-semibold"
+                icon={<Key className="h-3.5 w-3.5 text-[#1e3a5f]" />}
               >
                 Test Key Connection
               </Button>
 
               {testResult && (
                 <span
-                  className={`text-xs px-3 py-1 rounded-xl flex items-center gap-1.5 font-semibold ${
+                  className={`text-xs px-3 py-1 rounded-lg flex items-center gap-1.5 font-semibold border ${
                     testResult.valid
-                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                      : 'bg-rose-50 text-rose-700 border border-rose-200'
+                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                      : 'bg-rose-50 text-rose-800 border-rose-200'
                   }`}
                 >
                   {testResult.valid && (
-                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 flex-shrink-0" />
+                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700 shrink-0" />
                   )}
                   {testResult.message}
                 </span>
               )}
             </div>
           </div>
-        </Card>
+        </SettingsRow>
 
-        {/* Organisation details */}
-        <Card className="p-6">
-          <SectionHeading>
-            <span className="flex items-center gap-2">
-              <Building2 className="h-4 w-4 text-slate-900" />
-              Organisation & Department
-            </span>
-          </SectionHeading>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <SettingsRow
+          title="Host Organisation & University"
+          description="Printed in the masthead and cover page of every Word (.docx) and PDF (.pdf) report."
+        >
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <Input
+                label="Organisation / Host Company"
+                value={form.organisation}
+                onChange={handleChange('organisation')}
+                required
+                placeholder="e.g. Perodua HQ Rawang"
+              />
+              <Input
+                label="Department / Unit"
+                value={form.department}
+                onChange={handleChange('department')}
+                required
+                placeholder="e.g. Innovation and Digital Excellence (I-Dex)"
+              />
+            </div>
+
             <Input
-              label="Organisation / Host Company"
-              value={form.organisation}
-              onChange={handleChange('organisation')}
+              label="University / Institution Name"
+              value={form.university}
+              onChange={handleChange('university')}
               required
-              placeholder="e.g. Perodua HQ Rawang"
-            />
-            <Input
-              label="Department / Unit"
-              value={form.department}
-              onChange={handleChange('department')}
-              required
-              placeholder="e.g. Innovation and Digital Excellence (I-Dex)"
+              placeholder="e.g. Universiti Utara Malaysia (UUM)"
             />
           </div>
-        </Card>
+        </SettingsRow>
 
-        {/* University */}
-        <Card className="p-6">
-          <SectionHeading>
-            <span className="flex items-center gap-2">
-              <GraduationCap className="h-4 w-4 text-slate-900" />
-              University Details
-            </span>
-          </SectionHeading>
-          <Input
-            label="University / Institution Name"
-            value={form.university}
-            onChange={handleChange('university')}
-            required
-            placeholder="e.g. Universiti Utara Malaysia (UUM)"
-            hint="Printed at the top of every generated Word document."
-          />
-        </Card>
-
-        {/* Internship period */}
-        <Card className="p-6">
-          <SectionHeading>
-            <span className="flex items-center gap-2">
-              <Calendar className="h-4 w-4 text-slate-900" />
-              Internship Schedule & Duration
-            </span>
-          </SectionHeading>
+        <SettingsRow
+          title="Internship Schedule"
+          description="Defines Week 1 calculation, dashboard progress bar, and missing workday alerts."
+        >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Input
               label="Start Date"
@@ -278,19 +269,15 @@ export function SettingsPage() {
               value={form.internshipEnd}
               onChange={handleChange('internshipEnd')}
               required
-              hint="Used to calculate total duration and countdown."
+              hint="Used to calculate elapsed percentage and countdown."
             />
           </div>
-        </Card>
+        </SettingsRow>
 
-        {/* Supervisor (optional) */}
-        <Card className="p-6">
-          <SectionHeading>
-            <span className="flex items-center gap-2">
-              <User className="h-4 w-4 text-slate-900" />
-              Supervisor Information (Optional)
-            </span>
-          </SectionHeading>
+        <SettingsRow
+          title="Industry Supervisor"
+          description="Optional supervisor details included in compiled dossier cover pages and daily log headers."
+        >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Input
               label="Supervisor Name"
@@ -302,62 +289,50 @@ export function SettingsPage() {
               label="Supervisor Title / Role"
               value={form.supervisorTitle ?? ''}
               onChange={handleChange('supervisorTitle')}
-              placeholder="e.g. Senior Software Engineer / Lead Mentor"
+              placeholder="e.g. Senior Software Engineer"
             />
           </div>
-        </Card>
+        </SettingsRow>
 
-        {/* Save CTA */}
-        <Button
-          type="submit"
-          loading={saving}
-          className="w-full py-2.5 text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white btn-tactile"
-          size="lg"
-        >
-          {saving ? 'Saving Configuration…' : 'Save All Settings'}
-        </Button>
+        <div className="pt-4 pb-8 flex justify-end border-b border-[#e5e1d8]">
+          <Button type="submit" loading={saving} size="lg" className="w-full sm:w-auto min-w-[200px]">
+            {saving ? 'Saving Configuration…' : 'Save All Settings'}
+          </Button>
+        </div>
       </form>
 
-      {/* Data Backup & Export Section */}
-      <div className="mt-10 pt-6 border-t border-slate-200/80">
-        <h3 className="text-base font-bold text-slate-900 flex items-center gap-2 mb-1">
-          <Database className="h-4.5 w-4.5 text-slate-900" />
-          Backup & Data Preservation
-        </h3>
-        <p className="text-xs text-slate-500 mb-4">
-          Export your complete logbook archive at any time to preserve records locally or for external backup.
-        </p>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <Button
-            type="button"
-            variant="outline"
-            className="w-full justify-start text-xs font-semibold py-3 btn-tactile-white"
-            icon={<FileSpreadsheet className="h-4 w-4 text-emerald-600" />}
-            onClick={handleBackupCSV}
-          >
-            Export All Entries as CSV ({entries.length} records)
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            className="w-full justify-start text-xs font-semibold py-3 btn-tactile-white"
-            icon={<FileCode className="h-4 w-4 text-slate-700" />}
-            onClick={handleBackupJSON}
-          >
-            Export Full Structured JSON Backup ({entries.length} records)
-          </Button>
-        </div>
-      </div>
-
-      {/* Data Storage & Privacy */}
-      <div className="mt-6">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 text-xs text-slate-600 shadow-2xs">
-          <p className="font-semibold text-slate-900 mb-1">Data Storage & Privacy</p>
-          <p className="leading-relaxed text-slate-500">
-            Your logbook entries and attachments are stored securely in your private cloud account. AI prompts are sent directly to the Gemini API using your personal key with no intermediate data retention.
-          </p>
-        </div>
+      {/* Data Backup Row */}
+      <div className="pt-6">
+        <SettingsRow
+          title="Data Backup & Privacy"
+          description="Download your complete raw archive locally at any time as CSV or structured JSON."
+        >
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full justify-start"
+                icon={<FileSpreadsheet className="h-4 w-4 text-emerald-700" />}
+                onClick={handleBackupCSV}
+              >
+                Export CSV ({entries.length} records)
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full justify-start"
+                icon={<FileCode className="h-4 w-4 text-[#1e3a5f]" />}
+                onClick={handleBackupJSON}
+              >
+                Export JSON ({entries.length} records)
+              </Button>
+            </div>
+            <p className="text-xs text-stone-500 leading-relaxed pt-1 border-t border-[#efece5]">
+              Your logbook entries and photos remain scoped strictly to your private account. AI prompts are sent directly to Google Gemini using your own API key.
+            </p>
+          </div>
+        </SettingsRow>
       </div>
     </PageWrapper>
   );

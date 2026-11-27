@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useNavigate, useParams, Link, useSearchParams } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import {
@@ -34,11 +34,10 @@ import {
 } from '../components/ui';
 import { uploadImage, deleteImage, validateImageFile } from '../services/storageService';
 import { generateContent, isAiConfigured } from '../services/aiService';
+import { analyzeOnePageFit } from '../services/wordExportService';
 import type { LogbookEntry, EntryImage, SectionKey } from '../types';
 import { SECTIONS } from '../types';
 import { todayISO, generateId, copyToClipboard } from '../utils/helpers';
-
-// ─── Helpers ─────────────────────────────────────────────────────────────────
 
 function emptyEntry(userId: string): Omit<LogbookEntry, 'id' | 'createdAt' | 'updatedAt'> {
   return {
@@ -78,7 +77,7 @@ function hasDraftContent(f: Omit<LogbookEntry, 'id' | 'createdAt' | 'updatedAt'>
     f.genSolutions?.trim() ||
     f.genKnowledge?.trim() ||
     f.genOutcomes?.trim() ||
-    f.genReflection?.trim()
+    f.genReflection?.trim(),
   );
 }
 
@@ -87,8 +86,6 @@ interface DraftCachePayload {
   savedAt: number;
   cloudId?: string | null;
 }
-
-// ─── Image Preview Grid ───────────────────────────────────────────────────────
 
 function ImageGrid({
   images,
@@ -105,7 +102,7 @@ function ImageGrid({
       {images.map((img) => (
         <div
           key={img.id}
-          className="relative group rounded-xl overflow-hidden border border-slate-200 aspect-video bg-slate-100 shadow-2xs"
+          className="relative group rounded-xl overflow-hidden border border-[#e5e0d5] aspect-video bg-[#f6f4ef]"
         >
           <img
             src={img.storageUrl}
@@ -113,36 +110,32 @@ function ImageGrid({
             className="w-full h-full object-cover transition-transform group-hover:scale-105 duration-200"
           />
 
-          {/* Remove button */}
           <button
             type="button"
             onClick={() => onRemove(img.id)}
-            className="absolute top-1.5 right-1.5 bg-rose-600 text-white rounded-full w-6 h-6 flex items-center justify-center opacity-90 hover:opacity-100 shadow-sm transition-all"
+            className="absolute top-1.5 right-1.5 bg-rose-700 text-white rounded-full w-6 h-6 flex items-center justify-center opacity-90 hover:opacity-100 shadow-sm transition-all cursor-pointer"
             title="Remove image"
           >
             <X className="h-3.5 w-3.5" />
           </button>
 
-          {/* Export toggle */}
           <button
             type="button"
             onClick={() => onToggleExport(img.id)}
-            title={img.includeInExport ? 'Included in Word export' : 'Excluded from Word export'}
-            className={`absolute bottom-1.5 left-1.5 rounded-lg px-2 py-0.5 flex items-center gap-1 text-[11px] font-semibold border backdrop-blur-md transition-all shadow-sm
+            title={img.includeInExport ? 'Included in Word & PDF export' : 'Excluded from Word & PDF export'}
+            className={`absolute bottom-1.5 left-1.5 rounded-md px-2 py-0.5 flex items-center gap-1 text-[10px] font-semibold border backdrop-blur-md transition-all shadow-sm cursor-pointer
               ${img.includeInExport
-                ? 'bg-blue-600/90 text-white border-blue-600'
-                : 'bg-white/90 text-slate-600 border-slate-300'}`}
+                ? 'bg-[#152232]/90 text-white border-[#152232]'
+                : 'bg-white/95 text-stone-600 border-[#dedad0]'}`}
           >
             <Eye className="h-3 w-3" />
-            <span>{img.includeInExport ? 'In Word' : 'Omitted'}</span>
+            <span>{img.includeInExport ? 'In Export' : 'Omitted'}</span>
           </button>
         </div>
       ))}
     </div>
   );
 }
-
-// ─── Generated Section Card ───────────────────────────────────────────────────
 
 function GeneratedSection({
   value,
@@ -168,26 +161,26 @@ function GeneratedSection({
   if (!value) return null;
 
   return (
-    <div className="mt-3 pt-3 border-t border-slate-100 bg-slate-50/50 -mx-4 px-4 pb-2 rounded-b-xl">
-      <div className="flex items-center justify-between mb-1.5 gap-2">
-        <span className="text-[11px] font-semibold text-slate-600 uppercase tracking-wider flex items-center gap-1.5">
-          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-          <span>Formal Record</span>
+    <div className="mt-3.5 pt-3 border-t border-[#efece5] bg-[#f8f9fb] border-l-[3px] border-l-[#1e3a5f] rounded-r-lg px-3.5 pb-3">
+      <div className="flex items-center justify-between mb-2 gap-2">
+        <span className="text-[11px] font-mono font-semibold text-[#1e3a5f] uppercase tracking-wider flex items-center gap-1.5">
+          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700" />
+          <span>Formal Record (Word & PDF Output)</span>
         </span>
         <div className="flex gap-1.5">
           <button
             type="button"
             onClick={handleCopy}
-            className="text-xs px-2 py-1 rounded-md bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 flex items-center gap-1 font-medium shadow-2xs transition-colors cursor-pointer"
+            className="text-xs px-2 py-1 rounded-md bg-white border border-[#dedad0] text-stone-700 hover:bg-[#faf8f4] flex items-center gap-1 font-medium transition-colors cursor-pointer"
           >
-            {copied ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />}
+            {copied ? <Check className="h-3 w-3 text-emerald-700" /> : <Copy className="h-3 w-3" />}
             <span>{copied ? 'Copied' : 'Copy'}</span>
           </button>
           <button
             type="button"
             onClick={onRegenerate}
             disabled={loading}
-            className="text-xs px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200/80 flex items-center gap-1 font-medium transition-colors disabled:opacity-50 cursor-pointer"
+            className="text-xs px-2.5 py-1 rounded-md bg-[#eef2f7] hover:bg-[#dfe8f2] text-[#1e3a5f] border border-[#d5e0ec] flex items-center gap-1 font-medium transition-colors disabled:opacity-50 cursor-pointer"
           >
             {loading ? <Spinner size="sm" /> : <RefreshCw className="h-3 w-3" />}
             <span>Re-polish</span>
@@ -197,15 +190,13 @@ function GeneratedSection({
       <textarea
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 leading-relaxed
-          focus:border-slate-800 focus:ring-1 focus:ring-slate-800 outline-none shadow-2xs transition-all min-h-[80px]"
-        rows={Math.max(2, value.split('\n').length + 1)}
+        className="w-full rounded-lg border border-[#d5e0ec] bg-white px-3 py-2.5 text-sm text-[#102a43] leading-relaxed
+          focus:border-[#1e3a5f] focus:ring-2 focus:ring-[#1e3a5f]/15 outline-none transition-all min-h-[90px]"
+        rows={Math.max(3, value.split('\n').length + 1)}
       />
     </div>
   );
 }
-
-// ─── Main Entry Form ──────────────────────────────────────────────────────────
 
 export function EntryFormPage() {
   const { id } = useParams<{ id?: string }>();
@@ -242,6 +233,7 @@ export function EntryFormPage() {
     }
     return base;
   });
+
   const [localImagePreviews, setLocalImagePreviews] = useState<
     Array<{ id: string; previewUrl: string; file: File; includeInExport: boolean }>
   >([]);
@@ -254,7 +246,6 @@ export function EntryFormPage() {
   const [unsaved, setUnsaved] = useState(false);
   const [aiError, setAiError] = useState('');
 
-  // Autosave and Elaboration state
   const [draftRestored, setDraftRestored] = useState<{ time: string } | null>(null);
   const [lastAutosaved, setLastAutosaved] = useState<Date | null>(null);
   const [elaborationLength, setElaborationLength] = useState<'detailed' | 'concise'>('detailed');
@@ -269,7 +260,7 @@ export function EntryFormPage() {
   const unsavedRef = useRef(unsaved);
   unsavedRef.current = unsaved;
 
-  // Check and restore draft on mount for new entry
+  // Restore draft banner metadata on mount for new entry
   useEffect(() => {
     if (!isEditing) {
       try {
@@ -277,9 +268,7 @@ export function EntryFormPage() {
         if (raw) {
           const parsed: DraftCachePayload = JSON.parse(raw);
           if (parsed?.form && hasDraftContent(parsed.form)) {
-            if (parsed.cloudId) {
-              entryIdRef.current = parsed.cloudId;
-            }
+            if (parsed.cloudId) entryIdRef.current = parsed.cloudId;
             if (parsed.savedAt) {
               const d = new Date(parsed.savedAt);
               setDraftRestored({
@@ -296,7 +285,7 @@ export function EntryFormPage() {
     }
   }, [isEditing, user?.uid]);
 
-  // Load existing entry for editing, checking if there is a newer local uncommitted draft
+  // Load existing entry for editing (preferring newer local uncommitted draft)
   useEffect(() => {
     if (!isEditing || !id) return;
     (async () => {
@@ -334,7 +323,6 @@ export function EntryFormPage() {
     })();
   }, [id, isEditing, getEntry, user?.uid]);
 
-  // Synchronous draft persistence function
   const saveLocalDraft = useCallback(
     (currentForm: typeof form) => {
       if (!hasDraftContent(currentForm)) {
@@ -360,7 +348,7 @@ export function EntryFormPage() {
     [draftKey],
   );
 
-  // Debounced auto-save as user types
+  // Debounced autosave as user types
   useEffect(() => {
     if (!unsaved) return;
     const timer = setTimeout(() => {
@@ -369,7 +357,7 @@ export function EntryFormPage() {
     return () => clearTimeout(timer);
   }, [form, unsaved, saveLocalDraft]);
 
-  // Lifecycle & tab persistence handlers (visibilitychange, beforeunload, component unmount)
+  // Synchronous flush on tab switch, page hide, close, or SPA route unmount
   useEffect(() => {
     const flushDraft = () => {
       if (unsavedRef.current) {
@@ -396,7 +384,6 @@ export function EntryFormPage() {
     window.addEventListener('pagehide', flushDraft);
 
     return () => {
-      // Flushes when navigating away via React Router (e.g. clicking Settings or Dashboard)
       flushDraft();
       window.removeEventListener('beforeunload', handleBeforeUnload);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
@@ -404,7 +391,7 @@ export function EntryFormPage() {
     };
   }, [saveLocalDraft]);
 
-  // Background Cloud Draft Autosave (every 20s if dirty and has content)
+  // Background cloud draft sync every 20s
   useEffect(() => {
     if (!unsaved || !user) return;
 
@@ -425,7 +412,7 @@ export function EntryFormPage() {
           saveLocalDraft(current);
         }
       } catch {
-        // Non-blocking: LocalStorage has already secured the draft
+        // Non-blocking: localStorage draft already preserves input
       }
     };
 
@@ -454,8 +441,7 @@ export function EntryFormPage() {
     setUnsaved(true);
   };
 
-  // ── Image handling ───────────────────────────────────────────────────────
-
+  // Image handling
   const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? []);
     const validationErrors: string[] = [];
@@ -463,11 +449,8 @@ export function EntryFormPage() {
 
     for (const file of files) {
       const err = validateImageFile(file);
-      if (err) {
-        validationErrors.push(err);
-      } else {
-        valid.push(file);
-      }
+      if (err) validationErrors.push(err);
+      else valid.push(file);
     }
 
     if (validationErrors.length > 0) {
@@ -485,11 +468,11 @@ export function EntryFormPage() {
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
-  const removeLocalPreview = (id: string) => {
+  const removeLocalPreview = (previewId: string) => {
     setLocalImagePreviews((prev) => {
-      const item = prev.find((p) => p.id === id);
+      const item = prev.find((p) => p.id === previewId);
       if (item) URL.revokeObjectURL(item.previewUrl);
-      return prev.filter((p) => p.id !== id);
+      return prev.filter((p) => p.id !== previewId);
     });
     setUnsaved(true);
   };
@@ -502,33 +485,46 @@ export function EntryFormPage() {
     setField('images', form.images.filter((i) => i.id !== imgId));
   };
 
-  const toggleExportLocal = (id: string) => {
+  const toggleExportLocal = (previewId: string) => {
     setLocalImagePreviews((prev) =>
-      prev.map((p) => p.id === id ? { ...p, includeInExport: !p.includeInExport } : p)
+      prev.map((p) => (p.id === previewId ? { ...p, includeInExport: !p.includeInExport } : p)),
     );
   };
 
   const toggleExportUploaded = (imgId: string) => {
     setField(
       'images',
-      form.images.map((i) => i.id === imgId ? { ...i, includeInExport: !i.includeInExport } : i)
+      form.images.map((i) => (i.id === imgId ? { ...i, includeInExport: !i.includeInExport } : i)),
     );
   };
 
-  // Merge local previews into EntryImage format for display
-  const allImagePreviews: EntryImage[] = [
-    ...form.images,
-    ...localImagePreviews.map((p) => ({
-      id: p.id,
-      storageUrl: p.previewUrl,
-      storagePath: '',
-      fileName: p.file.name,
-      includeInExport: p.includeInExport,
-    })),
-  ];
+  const allImagePreviews: EntryImage[] = useMemo(
+    () => [
+      ...form.images,
+      ...localImagePreviews.map((p) => ({
+        id: p.id,
+        storageUrl: p.previewUrl,
+        storagePath: '',
+        fileName: p.file.name,
+        includeInExport: p.includeInExport,
+      })),
+    ],
+    [form.images, localImagePreviews],
+  );
 
-  // ── AI generation ────────────────────────────────────────────────────────
+  // Live 1-page occupancy calculation for Word & PDF fit
+  const liveFit = useMemo(() => {
+    const pseudoEntry: LogbookEntry = {
+      ...form,
+      id: id || 'draft',
+      images: allImagePreviews,
+      createdAt: '',
+      updatedAt: '',
+    };
+    return analyzeOnePageFit(pseudoEntry, settings);
+  }, [form, allImagePreviews, settings, id]);
 
+  // AI generation
   const buildGenerateRequest = (section: SectionKey | 'all') => ({
     section,
     rawActivities: form.rawActivities,
@@ -616,8 +612,6 @@ export function EntryFormPage() {
     toast.success('Public Holiday template loaded! You can now click Complete & Save Entry.');
   };
 
-  // ── Copy all text ─────────────────────────────────────────────────────────
-
   const handleCopyAll = async () => {
     const text = SECTIONS
       .filter((s) => form[s.genField as keyof typeof form])
@@ -627,8 +621,6 @@ export function EntryFormPage() {
     if (ok) toast.success('All generated text copied.');
     else toast.error('Could not copy to clipboard.');
   };
-
-  // ── Save ──────────────────────────────────────────────────────────────────
 
   const validate = (status: 'draft' | 'completed'): boolean => {
     const errs: Record<string, string> = {};
@@ -645,13 +637,11 @@ export function EntryFormPage() {
 
     if (Object.keys(errs).length > 0) {
       if (errs.title) {
-        toast.error('You need to fill in the Activity Title before completing this log! (e.g. "Public Holiday")', {
-          duration: 5000,
-        });
+        toast.error('Please fill in the Activity Title before completing this log.', { duration: 5000 });
         titleInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         titleInputRef.current?.focus();
       } else if (errs.date) {
-        toast.error('You need to select a Date for this entry before saving.');
+        toast.error('Please select a Date before saving.');
       }
       return false;
     }
@@ -689,37 +679,24 @@ export function EntryFormPage() {
     try {
       const newImages = await uploadPendingImages();
       const allImages = [...form.images, ...newImages];
-
       const payload = { ...form, images: allImages, status };
 
       if (isEditing && id) {
         await editEntry(id, payload);
-        try {
-          localStorage.removeItem(draftKey);
-        } catch {
-          /* ignore */
-        }
+        try { localStorage.removeItem(draftKey); } catch { /* ignore */ }
         setUnsaved(false);
         toast.success(status === 'completed' ? 'Entry saved as completed.' : 'Draft saved.');
         navigate(`/entries/${id}`);
       } else if (entryIdRef.current) {
         await editEntry(entryIdRef.current, payload);
-        try {
-          localStorage.removeItem(draftKey);
-        } catch {
-          /* ignore */
-        }
+        try { localStorage.removeItem(draftKey); } catch { /* ignore */ }
         setUnsaved(false);
         toast.success(status === 'completed' ? 'Entry saved as completed.' : 'Draft saved.');
         navigate(`/entries/${entryIdRef.current}`);
       } else {
         const newId = await addEntry(payload);
         entryIdRef.current = newId;
-        try {
-          localStorage.removeItem(draftKey);
-        } catch {
-          /* ignore */
-        }
+        try { localStorage.removeItem(draftKey); } catch { /* ignore */ }
         setUnsaved(false);
         toast.success(status === 'completed' ? 'Entry saved as completed.' : 'Draft saved.');
         navigate(`/entries/${newId}`);
@@ -735,18 +712,18 @@ export function EntryFormPage() {
 
   if (loadingEntry) {
     return (
-      <PageWrapper maxWidth="5xl" title="Loading Logbook Entry...">
+      <PageWrapper maxWidth="5xl" title="Loading Logbook Entry…">
         <div className="space-y-6">
           <Card className="p-6 space-y-4">
             <Skeleton className="h-5 w-40 rounded-md" />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <Skeleton className="h-10 w-full rounded-xl" />
-              <Skeleton className="h-10 w-full rounded-xl" />
+              <Skeleton className="h-10 w-full rounded-lg" />
+              <Skeleton className="h-10 w-full rounded-lg" />
             </div>
           </Card>
           <Card className="p-6 space-y-3">
             <Skeleton className="h-5 w-48 rounded-md" />
-            <Skeleton className="h-24 w-full rounded-xl" />
+            <Skeleton className="h-24 w-full rounded-lg" />
           </Card>
         </div>
       </PageWrapper>
@@ -754,69 +731,77 @@ export function EntryFormPage() {
   }
 
   const aiReady = isAiConfigured(settings.geminiApiKey);
+  const liveOccupancyPct = Math.round(liveFit.estimatedPages * 100);
 
   return (
     <PageWrapper
       maxWidth="5xl"
-      title={isEditing ? 'Edit Logbook Entry' : 'New Logbook Entry'}
-      subtitle={isEditing ? 'Modify your internship activity record' : 'Record daily tasks, challenges, and learning outcomes'}
+      title={isEditing ? 'Edit Logbook Entry' : 'New Daily Entry'}
+      subtitle={isEditing ? 'Modify your industrial training record' : 'Record tasks, challenges, and learning outcomes — auto-saved as you write'}
       action={
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => navigate('/')}
-            icon={<ArrowLeft className="h-4 w-4" />}
-          >
-            Back to Dashboard
-          </Button>
-        </div>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => navigate('/')}
+          icon={<ArrowLeft className="h-4 w-4" />}
+        >
+          Back to Overview
+        </Button>
       }
     >
-      <div className="space-y-6">
-        {/* Restored Draft Alert Banner */}
+      <div className="space-y-5">
+        {/* Restored Draft Banner */}
         {draftRestored && (
-          <div className="rounded-xl border border-blue-200/90 bg-blue-50/90 px-4 py-3 text-xs text-blue-900 flex items-center justify-between gap-3 shadow-2xs">
+          <div className="rounded-xl border border-[#cbd8e8] bg-[#eef2f7] px-4 py-3 text-xs text-[#152232] flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-blue-600 shrink-0" />
+              <CheckCircle2 className="h-4 w-4 text-[#1e3a5f] shrink-0" />
               <span>
-                <strong>Unsaved Draft Restored:</strong> Your previous inputs from {draftRestored.time} were automatically kept.
+                <strong>Unsaved Draft Restored:</strong> Your previous inputs from {draftRestored.time} were preserved.
               </span>
             </div>
             <button
               type="button"
               onClick={handleDiscardDraft}
-              className="font-bold text-rose-600 hover:text-rose-800 underline shrink-0 cursor-pointer text-xs"
+              className="font-semibold text-rose-700 hover:text-rose-900 underline shrink-0 cursor-pointer text-xs"
             >
               Discard Draft
             </button>
           </div>
         )}
 
-        {/* Top Details Card */}
-        <Card className="p-5 space-y-4">
-          <div className="flex flex-wrap items-center justify-between pb-3 border-b border-slate-100 gap-2">
-            <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-              <FileText className="h-4 w-4 text-slate-900" />
+        {/* Top Entry Metadata Card */}
+        <Card className="p-5 sm:p-6 space-y-4 border-t-[3px] border-t-[#1e3a5f]">
+          <div className="flex flex-wrap items-center justify-between pb-3 border-b border-[#efece5] gap-2">
+            <h3 className="text-xs font-mono font-bold text-[#152232] uppercase tracking-wider flex items-center gap-2">
+              <FileText className="h-4 w-4 text-[#1e3a5f]" />
               General Entry Information
             </h3>
             <div className="flex flex-wrap items-center gap-2">
               {lastAutosaved && (
-                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-50 border border-emerald-200/70 text-[11px] text-emerald-800 font-medium shadow-2xs">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-50 border border-emerald-200/80 text-[11px] text-emerald-900 font-medium font-mono">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
                   <span>
-                    Auto-saved draft {lastAutosaved.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    Saved {lastAutosaved.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                   </span>
                 </div>
               )}
+              <span
+                className={`px-2 py-1 rounded-md border text-[11px] font-mono font-medium ${
+                  liveFit.fitsOnOnePage
+                    ? 'bg-[#faf9f6] border-[#e5e0d5] text-stone-600'
+                    : 'bg-amber-50 border-amber-200 text-amber-900'
+                }`}
+                title="Live estimate of 1-page A4 Word & PDF fit"
+              >
+                A4 Fit: {liveOccupancyPct}%
+              </span>
               <Badge variant={form.status === 'completed' ? 'completed' : 'draft'}>
-                {form.status === 'completed' ? 'Completed Status' : 'Draft In-Progress'}
+                {form.status === 'completed' ? 'Completed' : 'Draft'}
               </Badge>
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {/* Date picker */}
             <div>
               <Input
                 label="Date"
@@ -827,7 +812,6 @@ export function EntryFormPage() {
               />
             </div>
 
-            {/* Activity Title */}
             <div className="md:col-span-2">
               <Input
                 ref={titleInputRef}
@@ -840,14 +824,13 @@ export function EntryFormPage() {
                 }}
                 placeholder="e.g. Automated Integration Testing with Playwright"
                 error={errors.title}
-                required={true}
+                required
                 maxLength={200}
               />
             </div>
           </div>
 
-          {/* Activity Category */}
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <Input
               label="Activity Category"
               type="text"
@@ -857,7 +840,7 @@ export function EntryFormPage() {
               maxLength={100}
             />
             <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-              <span className="text-[11px] text-slate-400 font-medium">Suggestions:</span>
+              <span className="text-[11px] text-stone-400 font-medium">Quick tags:</span>
               {['Technical Development', 'Project Work', 'Meeting', 'Public Holiday', 'Medical Leave'].map((tag) => (
                 <button
                   key={tag}
@@ -872,7 +855,7 @@ export function EntryFormPage() {
                       }
                     }
                   }}
-                  className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors cursor-pointer"
+                  className="text-[11px] font-medium px-2.5 py-0.5 rounded-md bg-[#f3f0e9] hover:bg-[#e7e2d8] text-stone-700 border border-[#e7e4dc] transition-colors cursor-pointer"
                 >
                   {tag}
                 </button>
@@ -881,16 +864,16 @@ export function EntryFormPage() {
           </div>
         </Card>
 
-        {/* Pictures / Screenshots */}
-        <Card className="p-5">
+        {/* Evidence Photos Card */}
+        <Card className="p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
             <div>
-              <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-                <ImageIcon className="h-4 w-4 text-blue-600" />
+              <h3 className="text-xs font-mono font-bold text-[#152232] uppercase tracking-wider flex items-center gap-2">
+                <ImageIcon className="h-4 w-4 text-[#1e3a5f]" />
                 Pictures & Screenshots
               </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Upload work evidence, system diagrams, or daily photos (auto-compressed).
+              <p className="text-xs text-stone-500 mt-0.5">
+                Attach work evidence, diagrams, or daily screenshots (included in Word & PDF exports).
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -899,7 +882,7 @@ export function EntryFormPage() {
                 variant="outline"
                 size="sm"
                 onClick={() => cameraInputRef.current?.click()}
-                icon={<Camera className="h-3.5 w-3.5 text-slate-600" />}
+                icon={<Camera className="h-3.5 w-3.5 text-stone-600" />}
               >
                 Camera
               </Button>
@@ -933,7 +916,7 @@ export function EntryFormPage() {
           />
 
           {uploadingImages && (
-            <div className="flex items-center gap-2 text-sm text-slate-500 py-2">
+            <div className="flex items-center gap-2 text-sm text-stone-500 py-2">
               <Spinner size="sm" /> Uploading images…
             </div>
           )}
@@ -941,57 +924,50 @@ export function EntryFormPage() {
           <ImageGrid
             images={allImagePreviews}
             onRemove={(imgId) => {
-              if (localImagePreviews.some((p) => p.id === imgId)) {
-                removeLocalPreview(imgId);
-              } else {
-                removeUploadedImage(imgId);
-              }
+              if (localImagePreviews.some((p) => p.id === imgId)) removeLocalPreview(imgId);
+              else removeUploadedImage(imgId);
             }}
             onToggleExport={(imgId) => {
-              if (localImagePreviews.some((p) => p.id === imgId)) {
-                toggleExportLocal(imgId);
-              } else {
-                toggleExportUploaded(imgId);
-              }
+              if (localImagePreviews.some((p) => p.id === imgId)) toggleExportLocal(imgId);
+              else toggleExportUploaded(imgId);
             }}
           />
 
           {allImagePreviews.length === 0 && (
             <div
               onClick={() => fileInputRef.current?.click()}
-              className="mt-3 text-center py-6 px-4 bg-slate-50/70 rounded-xl border border-dashed border-slate-300 hover:border-slate-500 hover:bg-slate-100/50 cursor-pointer transition-all"
+              className="mt-3 text-center py-6 px-4 bg-[#faf9f6] rounded-xl border border-dashed border-[#d6d0c4] hover:border-[#1e3a5f] hover:bg-[#f2f5f9]/40 cursor-pointer transition-all"
             >
-              <Upload className="h-5 w-5 text-slate-400 mx-auto mb-1.5" />
-              <p className="text-xs font-semibold text-slate-700">Click to upload pictures or screenshots</p>
-              <p className="text-[11px] text-slate-400 mt-0.5">PNG, JPG, WEBP up to 5MB each</p>
+              <Upload className="h-5 w-5 text-stone-400 mx-auto mb-1.5" />
+              <p className="text-xs font-semibold text-stone-700">Click to upload pictures or screenshots</p>
+              <p className="text-[11px] text-stone-400 mt-0.5">PNG, JPG, WEBP up to 5MB each</p>
             </div>
           )}
         </Card>
 
-        {/* Daily Activity Sections (Raw + AI) */}
-        <Card className="p-5">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-100 mb-4">
+        {/* Daily Activity Sections */}
+        <Card className="p-5 sm:p-6">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-[#efece5] mb-5">
             <div>
-              <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                <FileText className="h-4 w-4 text-slate-900" />
+              <h3 className="text-xs font-mono font-bold text-[#152232] uppercase tracking-wider flex items-center gap-2">
+                <FileText className="h-4 w-4 text-[#1e3a5f]" />
                 Daily Activity Details
               </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Type notes or bullet points. Generates in-depth, multi-sentence academic descriptions.
+              <p className="text-xs text-stone-500 mt-0.5">
+                Enter rough bullet points, then formalize them into full academic paragraphs.
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <div className="flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200/80 text-xs">
+              <div className="flex items-center bg-[#efece5] p-0.5 rounded-lg border border-[#e3ded4] text-xs">
                 <button
                   type="button"
                   onClick={() => setElaborationLength('detailed')}
                   className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-all cursor-pointer ${
                     elaborationLength === 'detailed'
-                      ? 'bg-white text-slate-900 shadow-2xs font-semibold'
-                      : 'text-slate-500 hover:text-slate-900'
+                      ? 'bg-white text-[#152232] shadow-2xs font-semibold'
+                      : 'text-stone-500 hover:text-[#152232]'
                   }`}
-                  title="Generates detailed, longer, comprehensive sentences (recommended)"
                 >
                   Detailed & Long
                 </button>
@@ -1000,10 +976,9 @@ export function EntryFormPage() {
                   onClick={() => setElaborationLength('concise')}
                   className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-all cursor-pointer ${
                     elaborationLength === 'concise'
-                      ? 'bg-white text-slate-900 shadow-2xs font-semibold'
-                      : 'text-slate-500 hover:text-slate-900'
+                      ? 'bg-white text-[#152232] shadow-2xs font-semibold'
+                      : 'text-stone-500 hover:text-[#152232]'
                   }`}
-                  title="Generates concise 1-2 sentence summaries"
                 >
                   Concise
                 </button>
@@ -1013,12 +988,12 @@ export function EntryFormPage() {
                 type="button"
                 variant="outline"
                 size="sm"
-                icon={<Wand2 className="h-3.5 w-3.5 text-slate-700" />}
+                icon={<Wand2 className="h-3.5 w-3.5 text-[#1e3a5f]" />}
                 onClick={handleGenerateAll}
                 loading={generatingAll}
                 disabled={!aiReady}
               >
-                {generatingAll ? 'Generating...' : 'Formalize with AI'}
+                {generatingAll ? 'Generating…' : 'Formalize with AI'}
               </Button>
             </div>
           </div>
@@ -1027,7 +1002,7 @@ export function EntryFormPage() {
             {SECTIONS.map((sec) => (
               <div
                 key={sec.key}
-                className="rounded-xl border border-slate-200/80 p-4 bg-white shadow-2xs hover:border-slate-300 transition-colors"
+                className="rounded-xl border border-[#e7e4dc] p-4 bg-[#fcfbf9] hover:border-[#d5cfc3] transition-colors"
               >
                 <Textarea
                   label={sec.label}
@@ -1055,12 +1030,12 @@ export function EntryFormPage() {
         {aiError && (
           <AlertBox type="error">
             <div className="flex items-start gap-2.5">
-              <AlertTriangle className="h-4 w-4 mt-0.5 flex-shrink-0 text-rose-600" />
+              <AlertTriangle className="h-4 w-4 mt-0.5 flex-shrink-0 text-rose-700" />
               <div>
                 <p className="font-bold">AI Generation Notice</p>
-                <p className="mt-0.5 text-xs text-rose-800">{aiError}</p>
-                <p className="mt-1 text-xs text-rose-600/90">
-                  You can edit your text directly and save your entry without AI.
+                <p className="mt-0.5 text-xs text-rose-900">{aiError}</p>
+                <p className="mt-1 text-xs text-rose-700">
+                  You can still edit your text directly and save your entry manually.
                 </p>
               </div>
             </div>
@@ -1071,17 +1046,17 @@ export function EntryFormPage() {
           <AlertBox type="info">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <div>
-                <p className="font-bold text-xs text-blue-950 flex items-center gap-1.5">
-                  <Wand2 className="h-3.5 w-3.5 text-blue-600" />
+                <p className="font-bold text-xs text-[#152232] flex items-center gap-1.5">
+                  <Wand2 className="h-3.5 w-3.5 text-[#1e3a5f]" />
                   Gemini Writing Key Not Connected
                 </p>
-                <p className="mt-0.5 text-xs text-blue-800 leading-relaxed">
+                <p className="mt-0.5 text-xs text-stone-600 leading-relaxed">
                   To enable one-click formal sentence writing, enter your free Gemini API key in Settings.
                 </p>
               </div>
               <Link
                 to="/settings"
-                className="inline-flex items-center gap-1 whitespace-nowrap px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-blue-600 text-white hover:bg-blue-700 shadow-sm transition"
+                className="inline-flex items-center gap-1 whitespace-nowrap px-3.5 py-2 text-xs font-semibold rounded-lg bg-[#152232] text-white hover:bg-[#1e3a5f] transition"
               >
                 Connect Key in Settings →
               </Link>
@@ -1089,37 +1064,34 @@ export function EntryFormPage() {
           </AlertBox>
         )}
 
-        {/* Primary Action Buttons */}
-        <div className="space-y-3 pt-2">
-          {/* Generate All Button */}
+        {/* Primary Action Footer */}
+        <div className="space-y-3 pt-1">
           <Button
             type="button"
-            className="w-full text-sm font-semibold py-2.5 bg-slate-900 hover:bg-slate-800 text-white btn-tactile"
+            className="w-full"
             size="lg"
             icon={<Wand2 className="h-4 w-4" />}
             onClick={handleGenerateAll}
             loading={generatingAll}
             disabled={!aiReady}
           >
-            {generatingAll ? 'Polishing formal entry...' : 'Polish with AI Assistant'}
+            {generatingAll ? 'Polishing formal entry…' : 'Polish All Sections with AI Assistant'}
           </Button>
 
-          {/* Copy all generated text */}
           {SECTIONS.some((s) => form[s.genField as keyof typeof form]) && (
             <Button
               type="button"
               variant="outline"
-              className="w-full font-semibold btn-tactile-white"
+              className="w-full"
               icon={<Copy className="h-4 w-4" />}
               onClick={handleCopyAll}
             >
-              Copy All Generated Text to Clipboard
+              Copy All Formal Text to Clipboard
             </Button>
           )}
 
-          {/* Missing Field Alert */}
           {errors.title && (
-            <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800 flex items-center justify-between gap-3 shadow-2xs">
+            <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-900 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <AlertCircle className="h-4 w-4 text-rose-600 shrink-0" />
                 <span>Please fill in the <strong>Activity Title</strong> above before completing this log.</span>
@@ -1137,50 +1109,51 @@ export function EntryFormPage() {
             </div>
           )}
 
-          {/* Save Buttons */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
             <div>
               <Button
                 type="button"
                 variant="outline"
-                className="w-full font-semibold py-2.5 bg-white border-slate-200 text-slate-700 hover:bg-slate-50 btn-tactile-white"
+                className="w-full"
+                size="lg"
                 onClick={() => handleSave('draft')}
                 loading={saving}
-                icon={<Clock className="h-4 w-4 text-slate-500" />}
+                icon={<Clock className="h-4 w-4 text-stone-500" />}
               >
                 Save as Draft
               </Button>
-              <p className="text-[11px] text-slate-500 text-center mt-1.5">
-                Saves your progress as a draft.
+              <p className="text-[11px] text-stone-500 text-center mt-1.5">
+                Saves your progress to continue later.
               </p>
             </div>
             <div>
               <Button
                 type="button"
                 variant="primary"
-                className="w-full font-semibold py-2.5 bg-slate-900 hover:bg-slate-800 text-white btn-tactile"
+                className="w-full"
+                size="lg"
                 onClick={() => handleSave('completed')}
                 loading={saving}
                 icon={<CheckCircle2 className="h-4 w-4" />}
               >
                 Complete & Save Entry
               </Button>
-              <p className="text-[11px] text-slate-500 text-center mt-1.5">
-                Submits entry and logs attendance.
+              <p className="text-[11px] text-stone-500 text-center mt-1.5">
+                Marks entry complete and updates attendance.
               </p>
             </div>
           </div>
 
           {unsaved && (
-            <div className="flex flex-wrap items-center justify-between text-xs pt-1 px-1 gap-2 border-t border-slate-100 mt-2">
-              <span className="flex items-center gap-1.5 text-emerald-700 font-medium">
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-                <span>Inputs auto-saved as draft in browser — your progress stays safe if you leave or switch tabs.</span>
+            <div className="flex flex-wrap items-center justify-between text-xs pt-2 px-1 gap-2 border-t border-[#e7e4dc]">
+              <span className="flex items-center gap-1.5 text-emerald-800 font-medium">
+                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700 shrink-0" />
+                <span>Inputs auto-saved locally — safe if you switch tabs or visit Settings.</span>
               </span>
               <button
                 type="button"
                 onClick={handleDiscardDraft}
-                className="text-rose-600 hover:text-rose-800 text-[11px] font-medium underline cursor-pointer flex items-center gap-1"
+                className="text-rose-700 hover:text-rose-900 text-[11px] font-semibold underline cursor-pointer flex items-center gap-1"
               >
                 <RotateCcw className="h-3 w-3" />
                 <span>Discard Draft</span>

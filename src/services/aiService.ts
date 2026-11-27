@@ -271,8 +271,15 @@ Return a JSON object with keys:
           'Please go to Settings → Gemini API Key and enter your FREE key from aistudio.google.com instead.',
         );
       }
-      if (res.status === 400 && statusMsg.toLowerCase().includes('api key')) {
-        throw new Error('Invalid Gemini API key. Please check the key in Settings.');
+      if (
+        statusMsg.toLowerCase().includes('api key not valid') ||
+        statusMsg.toLowerCase().includes('invalid api key') ||
+        statusMsg.toLowerCase().includes('api_key_invalid') ||
+        (res.status === 400 && statusMsg.toLowerCase().includes('api key'))
+      ) {
+        throw new Error(
+          'Invalid Gemini API key. Google rejected this key. Please go to Settings → Gemini API Key and paste your FREE key from aistudio.google.com/app/apikey.',
+        );
       }
       if (res.status === 404) {
         // model not available — try next candidate
