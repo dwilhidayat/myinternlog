@@ -1,147 +1,88 @@
-# MyInternLog — AI-Powered Internship Logbook
+# MyInternLog — Industrial Training Logbook & Dossier System
 
-A personal web app I built to manage my internship logbook during my industrial training at **Perodua HQ Rawang (I-Dex department)**, September 2026 – March 2027 as part of my studies at **Universiti Utara Malaysia (UUM)**.
+A personal web application built to manage my daily industrial training logbook during my internship at **Perodua HQ Rawang (Innovation & Digital Excellence / I-Dex)**, September 2026 – March 2027, for **Universiti Utara Malaysia (UUM)**.
 
-> 🤖 **Vibe-coded with AI assistance** — This project was built with the help of [Google Antigravity](https://deepmind.google/), an AI pair-programming tool. I came up with the idea, defined what I needed, tested everything on real devices, debugged issues, and drove all the product decisions. The AI helped me write and fix the code. That's the honest story — and I think that's a skill worth showing.
-
-**Live demo:** [https://myinternlog-uum.web.app](https://myinternlog-uum.web.app)
+**Live App:** [https://myinternlog-uum.web.app](https://myinternlog-uum.web.app)
 
 ---
 
 ## Why I Built This
 
-My university requires interns to submit a daily logbook. The format is strict — activities, issues, solutions, reflections — and it has to fit on exactly one A4 page per day in a Word document. Writing it manually every day is tedious and takes time away from actually learning.
+University industrial training requires structured daily logbook documentation—activities, issues, solutions, knowledge gained, outcomes, and reflection—formatted cleanly to fit **1 A4 page per day** for supervisor and academic review. Formatting Word documents manually every evening is repetitive and slows down actual learning.
 
-So I built a tool that:
-1. Lets me jot down rough bullet points after work
-2. Uses Google Gemini AI to turn them into properly written formal English
-3. Exports everything as a perfectly formatted one-page `.docx` file
-
-It works on my phone too, so I can fill it in on the commute home.
+MyInternLog solves this end-to-end:
+1. Jot down rough daily bullet points on desktop or mobile (auto-saved as you type)
+2. Expand notes into formal, multi-sentence academic paragraphs with Google Gemini AI (strictly grounded in what was actually done)
+3. Track attendance across placement weeks and spot unlogged workdays immediately
+4. Export individual entries or compile an entire **Week, Month, Date Range, or Full Placement** into matching **Word (`.docx`)** and **PDF (`.pdf`)** dossiers—complete with a university cover page and strict 1-page-per-entry pagination
 
 ---
 
-## Features
+## How I Utilized AI (Google Antigravity) to Build This App
 
-- **Mobile-first UI** — works on phone and desktop with a clean, simple layout
-- **Daily entry form** with 6 sections (Activities, Issues, Solutions, Knowledge Gained, Outcomes, Reflection)
-- **AI writing assistant** powered by Google Gemini — turns bullet points into proper sentences; never invents things I didn't write
-- **Photo upload** — compress and attach photos directly from camera or gallery
-- **One-page Word export** — auto-fits content to exactly one A4 portrait page as a `.docx`
-- **Firebase sync** — entries saved to cloud, accessible from any device
-- **Multi-user support** — each person registers their own account and uses their own free Gemini API key
-- **PWA** — installable on Android home screen like a native app
-- **CSV / JSON bulk export** for backups
-- **26 automated tests** with Vitest
+This project was built through **AI-assisted engineering** using [Google Antigravity](https://deepmind.google/) as my pair-programming and architecture partner. Rather than generating a one-shot template, I directed the product iteratively from Day 1:
+
+- **Product & Workflow Design**: I defined the real internship constraints—UUM's 1-page A4 format, zero-cost hosting on Firebase's free Spark plan, offline/mobile commute usage, and multi-scope monthly/weekly dossier compilation.
+- **Iterative Feature Engineering**: Across multiple weeks of real usage, I identified pain points (losing unsaved inputs when switching tabs, short AI outputs, needing matching PDF and Word layouts) and worked with Antigravity to architect dual-layer autosave, expanded academic prompt engineering, and a 1-to-1 mirrored `jsPDF` exporter.
+- **UI/UX Critique & Refinement**: I pushed the interface beyond generic AI templates into a cohesive **Archival Paper & Oxford Ink** editorial design (`Newsreader` display serif, `Plus Jakarta Sans`, `JetBrains Mono`, warm alabaster canvas, deep Oxford sidebar, and clean A4 print sheets).
+- **Security & Verification**: I ran security audits on API key storage and HTTP headers, tested every flow on real desktop and mobile devices, and maintained a 37-test automated Vitest suite before every deployment.
+
+---
+
+## Key Features
+
+- **Editorial Responsive UI**: Works on desktop and mobile (installable PWA) with an Archival Paper & Oxford Ink layout
+- **Attendance & Log Status Calendar**: Month and Week views with unlogged workday detection, quick-fill chips, and streak tracking
+- **Dual-Layer Draft Autosave**: Preserves typed inputs instantly in `localStorage` across tab switches, route changes, and browser restarts, with background cloud draft sync
+- **AI Writing Assistant (Google Gemini)**: Converts short bullet points into detailed academic paragraphs (`Detailed & Long` or `Concise` modes) with strict anti-hallucination rules
+- **Matching Word (`.docx`) & PDF (`.pdf`) Export**:
+  - Single-entry 1-page A4 export with live page-fit occupancy meter
+  - Multi-scope **Compile Dossier** modal (`One Month`, `One Week`, `All Months`, `Date Range`) with optional University Cover Page, `Page X of Y` footers, and strict 1-page-per-entry pagination
+  - Export as **PDF**, **Word**, or **Both Files** with identical A4 layout
+- **Evidence Photo Attachments**: Auto-compressed camera/gallery uploads with per-photo export toggles and lightbox preview
+- **Private Cloud Sync & Backups**: Firebase Auth + Cloud Firestore per-user isolation, plus CSV/JSON full archive export
+- **Automated CI/CD & Testing**: 37 automated Vitest tests + GitHub Actions auto-deploy to Firebase Hosting
 
 ---
 
 ## Tech Stack
 
 | Layer | Technology |
-|---|---|
-| Frontend | React 19, TypeScript, Vite 8, Tailwind CSS v4 |
-| Icons & Toasts | Lucide React, React Hot Toast |
-| Word Export | `docx` npm library (pure JS, no Python) |
-| AI | Google Gemini API — direct browser `fetch`, free tier |
-| Auth & Database | Firebase Authentication + Cloud Firestore |
-| Image Storage | Canvas compression → base64 data URL in Firestore |
-| Hosting | Firebase Hosting (free Spark plan) |
-| Testing | Vitest + JSDOM |
-
-**Everything runs on free tiers. No credit card. No paid services.**
-
----
-
-## How the AI Integration Works
-
-Each user gets their own free Gemini API key from [Google AI Studio](https://aistudio.google.com/) and enters it once in the app Settings. The key is stored in their own private Firestore document and syncs across devices automatically.
-
-When they click "Generate with AI", the app sends a direct `fetch` request from the browser to the Gemini API — no backend server needed. The prompt is carefully designed so the AI **only expands on what the user wrote** — it cannot invent activities, meetings, or outcomes that weren't mentioned.
+| :--- | :--- |
+| **Frontend** | React 19, TypeScript, Vite 8, Tailwind CSS v4 |
+| **Typography & Icons** | Newsreader, Plus Jakarta Sans, JetBrains Mono, Lucide React |
+| **Word & PDF Export** | `docx` (`.docx`) + `jspdf` (vector `.pdf` mirroring Word layout) |
+| **AI Generation** | Google Gemini API (direct client `fetch`, user's own free API key) |
+| **Auth & Database** | Firebase Authentication + Cloud Firestore |
+| **Hosting & CI/CD** | Firebase Hosting (free Spark plan) + GitHub Actions |
+| **Testing** | Vitest + Testing Library + JSDOM (37 tests) |
 
 ---
 
 ## Getting Started (Local Development)
 
-**Prerequisites:** Node.js v18+, npm
+**Prerequisites:** Node.js v20+, npm
 
 ```bash
-# 1. Clone the repo
-git clone https://github.com/<your-username>/myinternlog.git
+# 1. Clone the repository
+git clone https://github.com/dwilhidayat/myinternlog.git
 cd myinternlog
 
 # 2. Install dependencies
-npm install --legacy-peer-deps
+npm install
 
-# 3. Set up Firebase config
+# 3. Configure Firebase environment variables
 cp .env.example .env
-# Edit .env and fill in your Firebase project values
+# Fill in your VITE_FIREBASE_* values inside .env
 
-# 4. Start dev server
+# 4. Run locally
 npm run dev
-# Open http://localhost:5173
 ```
 
-### Firebase Setup (for cloud sync)
-1. Create a free project at [Firebase Console](https://console.firebase.google.com/)
-2. Enable **Authentication** (Email/Password) and **Firestore**
-3. Copy your web app config values into `.env`
-4. Deploy Firestore rules: `npx -y firebase-tools deploy --only firestore:rules`
-
-### Gemini API Key (for AI features)
-1. Go to [Google AI Studio](https://aistudio.google.com/)
-2. Click **Create API key** → copy it
-3. Open the app → **Settings** → paste the key → **Test Key Connection**
-
----
-
-## Deployment
+### Verification Commands
 
 ```bash
-npm run build
-npx -y firebase-tools deploy --only hosting
+npm test -- --run   # Run all 37 automated tests
+npm run lint        # Run oxlint
+npm run build       # TypeScript check + production Vite build
 ```
-
-Live on `https://<your-project-id>.web.app` within seconds.
-
----
-
-## Running Tests
-
-```bash
-npm test
-```
-
-26 tests covering: entry CRUD, AI generation, Word export, Firestore rules, mobile/desktop layout, error handling.
-
----
-
-## Free Tier Limits
-
-| Service | Free Quota |
-|---|---|
-| Firebase Hosting | 10 GB storage, 360 MB/day transfer |
-| Cloud Firestore | 50K reads/day, 20K writes/day, 1 GB |
-| Firebase Auth | Unlimited accounts |
-| Gemini API | 1,500 requests/day, 15 RPM |
-
----
-
-## Honest Reflection
-
-I'm a CS student, not a professional developer. Before this project I had only done basic web stuff in class. I used an AI coding assistant to help me build something that was well beyond what I could have written alone in the time I had.
-
-What I actually did:
-- Defined the whole product from scratch based on a real problem I had
-- Made every UX decision (layout, mobile flow, what fields to include)
-- Tested it repeatedly on my real phone and laptop
-- Debugged real production issues (API errors, Firestore timeouts, mobile photo upload)
-- Learned a lot about React, Firebase, TypeScript, and how APIs work along the way
-
-I think knowing how to work *with* AI tools is a real and valuable skill. This project is proof I can ship something useful.
-
----
-
-## License
-
-MIT — feel free to use or adapt this for your own internship logbook needs.
